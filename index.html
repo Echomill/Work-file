@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工作值不值｜Work Value Tracker</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body { font-family: system-ui, -apple-system, 'Noto Sans TC', sans-serif; background:#f1f5f9; }
+  .no-scrollbar::-webkit-scrollbar{display:none}
+  .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+  .tab-section{display:none}
+  .tab-section.active{display:block}
+</style>
+</head>
+<body class="text-slate-800 min-h-screen py-4 px-3">
+
+<div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-sm pointer-events-none"></div>
+
+<!-- Auth Screen -->
+<div id="authScreen" class="max-w-sm mx-auto mt-10 bg-white rounded-3xl shadow-lg p-6 space-y-4">
+  <h1 class="text-xl font-bold text-slate-900">工作值不值</h1>
+  <p class="text-xs text-slate-500">登录后数据会云端保存，多设备同步。</p>
+  <div>
+    <label class="block text-xs font-semibold text-slate-600 mb-1">邮箱</label>
+    <input id="authEmail" type="email" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+  </div>
+  <div>
+    <label class="block text-xs font-semibold text-slate-600 mb-1">密码</label>
+    <input id="authPassword" type="password" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+  </div>
+  <div class="flex gap-2">
+    <button onclick="signIn()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">登录</button>
+    <button onclick="signUp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">注册</button>
+  </div>
+  <p class="text-[11px] text-slate-400">首次注册如开启邮箱验证，请到邮箱点确认后再登录。</p>
+</div>
+
+<!-- App -->
+<div id="appScreen" class="hidden max-w-lg mx-auto bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden">
+  <header class="bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-4 text-white">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 id="headerWorkName" class="text-lg font-bold">我的工作</h1>
+        <p class="text-blue-100 text-xs mt-0.5">月薪 <span id="headerIncome">0</span> · 本月淨值 <span id="headerNet">0</span></p>
+      </div>
+      <button onclick="signOut()" class="bg-white/20 text-xs px-3 py-1 rounded-full">登出</button>
+    </div>
+  </header>
+
+  <nav class="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3 bg-slate-50/80 border-b border-slate-100">
+    <button class="tabBtn active flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white" data-tab="calendar">📅 日曆</button>
+    <button class="tabBtn flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold text-slate-600" data-tab="salary">💰 薪資</button>
+    <button class="tabBtn flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold text-slate-600" data-tab="report">📈 月報</button>
+    <button class="tabBtn flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold text-slate-600" data-tab="settings">⚙️ 設定</button>
+  </nav>
+
+  <main class="p-4 sm:p-5">
+    <section id="calendar" class="tab-section active space-y-4">
+      <div class="flex items-center justify-between">
+        <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-lg bg-slate-100">‹</button>
+        <h2 id="calendarTitle" class="text-lg font-bold"></h2>
+        <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-lg bg-slate-100">›</button>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+      <div class="flex flex-wrap gap-2 text-[11px] text-slate-500">
+        <span>🟢非常好</span><span>🟩好</span><span>🟦普通</span><span>🟧有點不滿</span><span>🟥非常不滿</span><span>⬜請假/休息</span>
+      </div>
+      <div class="rounded-2xl p-4 bg-slate-50 border border-slate-200/70 space-y-2">
+        <div class="flex justify-between items-center">
+          <h3 class="text-xs font-bold text-slate-600 uppercase">本月統計</h3>
+          <span id="monthNetBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200">淨值 0</span>
+        </div>
+        <div id="colorStats" class="grid grid-cols-3 gap-2 text-center text-xs"></div>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t text-center text-xs">
+          <div><p class="text-slate-400">無薪加班</p><p id="statUnpaid" class="font-bold">0 h</p></div>
+          <div><p class="text-slate-400">有薪加班</p><p id="statPaid" class="font-bold">0 h</p></div>
+          <div><p class="text-slate-400">獎勵/壓榨</p><p id="statEvents" class="font-bold">0 / 0</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="salary" class="tab-section space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">💰 薪資生活滿意度</h2>
+        <div><span id="salaryTotal" class="text-xl font-extrabold text-indigo-600">0</span><span class="text-xs text-slate-400">/100</span></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50"><p class="text-slate-500">月收入</p><p id="infoIncome" class="font-bold">0</p></div>
+        <div class="p-3 rounded-xl bg-slate-50"><p class="text-slate-500">可支配</p><p id="infoDisposable" class="font-bold">0</p></div>
+      </div>
+      <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
+        <div class="flex justify-between"><h3 class="text-sm font-bold">固定開銷（3～5 項）</h3><span id="fixedScoreBadge" class="text-emerald-600 font-bold">0/50</span></div>
+        <div id="fixedList" class="space-y-2"></div>
+        <div class="flex gap-2">
+          <input id="newFixedName" placeholder="名稱" class="flex-1 px-3 py-2 rounded-xl text-sm border">
+          <input id="newFixedAmount" type="number" placeholder="金額" class="w-24 px-3 py-2 rounded-xl text-sm border">
+          <button onclick="addBudgetItem('fixed')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-sm">添加</button>
+        </div>
+      </div>
+      <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
+        <div class="flex justify-between"><h3 class="text-sm font-bold">想要需求（3～5 項）</h3><span id="wantScoreBadge" class="text-emerald-600 font-bold">0/50</span></div>
+        <div id="wantList" class="space-y-2"></div>
+        <div class="flex gap-2">
+          <input id="newWantName" placeholder="名稱" class="flex-1 px-3 py-2 rounded-xl text-sm border">
+          <input id="newWantAmount" type="number" placeholder="金額" class="w-24 px-3 py-2 rounded-xl text-sm border">
+          <button onclick="addBudgetItem('want')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-sm">添加</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" class="tab-section space-y-4">
+      <h2 class="text-lg font-bold">📈 本月報告</h2>
+      <div id="reportContent" class="space-y-3"></div>
+    </section>
+
+    <section id="settings" class="tab-section space-y-4">
+      <h2 class="text-lg font-bold">⚙️ 設定</h2>
+      <input id="setWorkName" placeholder="工作名稱" class="w-full px-3 py-2 rounded-xl border text-sm">
+      <input id="setIncome" type="number" placeholder="月收入" class="w-full px-3 py-2 rounded-xl border text-sm">
+      <input id="setSavings" type="number" placeholder="目前存款" class="w-full px-3 py-2 rounded-xl border text-sm">
+      <select id="setBackfill" class="w-full px-3 py-2 rounded-xl border text-sm">
+        <option value="7">補簽 7 天</option><option value="30">補簽 30 天</option>
+      </select>
+      <button onclick="saveSettings()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">儲存設定</button>
+      <button onclick="exportJSON()" class="w-full py-2.5 rounded-xl bg-slate-100 text-sm">匯出 JSON</button>
+      <button onclick="deleteAccountData()" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 text-sm">刪除我的所有資料</button>
+    </section>
+  </main>
+</div>
+
+<!-- Day Modal -->
+<div id="dayModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto space-y-3">
+    <div class="flex justify-between items-center">
+      <h3 id="modalDate" class="font-bold"></h3>
+      <button onclick="closeDayModal()" class="text-slate-400 text-xl">×</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2">
+      <button data-status="work" class="statusBtn px-2 py-2 rounded-xl text-xs border">上班</button>
+      <button data-status="leave" class="statusBtn px-2 py-2 rounded-xl text-xs border">請假</button>
+      <button data-status="rest" class="statusBtn px-2 py-2 rounded-xl text-xs border">休息</button>
+    </div>
+    <div id="overtimeBlock" class="space-y-2">
+      <div class="grid grid-cols-3 gap-2">
+        <button data-ot="none" class="otBtn px-2 py-2 rounded-xl text-xs border">無加班</button>
+        <button data-ot="paid" class="otBtn px-2 py-2 rounded-xl text-xs border">有薪</button>
+        <button data-ot="unpaid" class="otBtn px-2 py-2 rounded-xl text-xs border">無薪</button>
+      </div>
+      <input id="otHours" type="number" min="0" step="0.5" placeholder="加班時數" class="w-full px-3 py-2 rounded-xl border text-sm">
+    </div>
+    <div>
+      <label class="text-xs font-semibold text-emerald-700">獎勵事件</label>
+      <div class="flex gap-1 mt-1">
+        <select id="rewardTag" class="flex-1 px-2 py-2 rounded-xl border text-xs"></select>
+        <select id="rewardLevel" class="px-2 py-2 rounded-xl border text-xs"><option value="1">小+1</option><option value="2">中+2</option><option value="3">大+3</option></select>
+        <button onclick="addEvent('reward')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs">＋</button>
+      </div>
+      <div id="rewardList" class="space-y-1 mt-1"></div>
+    </div>
+    <div>
+      <label class="text-xs font-semibold text-rose-700">壓榨事件</label>
+      <div class="flex gap-1 mt-1">
+        <select id="pressureTag" class="flex-1 px-2 py-2 rounded-xl border text-xs"></select>
+        <select id="pressureLevel" class="px-2 py-2 rounded-xl border text-xs"><option value="1">輕-1</option><option value="2">中-2</option><option value="3">重-3</option></select>
+        <button onclick="addEvent('pressure')" class="px-3 py-2 rounded-xl bg-rose-500 text-white text-xs">＋</button>
+      </div>
+      <div id="pressureList" class="space-y-1 mt-1"></div>
+    </div>
+    <textarea id="modalNote" rows="2" placeholder="備註" class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
+    <div id="modalNetPreview" class="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5">淨值：—</div>
+    <div class="flex gap-2">
+      <button onclick="saveDayModal()" class="flex-1 py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">儲存</button>
+      <button onclick="deleteDayRecord()" class="px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-semibold text-sm">刪除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const REWARD_TAGS = ['奶茶/餐補','公開表揚','小額獎金','大額獎金','調休/彈性','學習機會','其他'];
+const PRESSURE_TAGS = ['臨時加急','甩鍋','職責外任務','無薪加班','週末消息','克扣福利','PUA/辱罵','其他'];
+const LEVEL_NAME = { excellent:'非常好', good:'好', normal:'普通', unhappy:'有點不滿', very_unhappy:'非常不滿', leave:'請假/休息' };
+const LEVEL_COLOR = { excellent:'#2E7D32', good:'#81C784', normal:'#26A69A', unhappy:'#FB8C00', very_unhappy:'#E53935', leave:'#BDBDBD' };
+
+let user = null;
+let state = { settings:{}, budget:{ fixed:[], want:[] }, records:{} };
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth();
+let modalDateStr = null, modalStatus='work', modalOT='none', modalRewards=[], modalPressures=[];
+
+function esc(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function round1(n){ return Math.round(n*10)/10; }
+function dateKey(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function todayStr(){ const d=new Date(); return dateKey(d.getFullYear(), d.getMonth(), d.getDate()); }
+function showToast(msg, type='success'){
+  const c=document.getElementById('toastContainer'); const t=document.createElement('div');
+  t.className=`${type==='success'?'bg-slate-900':'bg-rose-600'} text-white px-4 py-3 rounded-xl shadow-lg text-sm opacity-0 transition-all`;
+  t.textContent=msg; c.appendChild(t); requestAnimationFrame(()=>t.classList.remove('opacity-0'));
+  setTimeout(()=>{t.classList.add('opacity-0');setTimeout(()=>t.remove(),300)},2400);
+}
+
+async function signUp(){
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  const { error } = await db.auth.signUp({ email, password });
+  if(error) return showToast(error.message,'error');
+  showToast('註冊成功，請登入或查收郵箱');
+}
+async function signIn(){
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if(error) return showToast(error.message,'error');
+  showToast('登入成功');
+}
+async function signOut(){ await db.auth.signOut(); location.reload(); }
+
+db.auth.onAuthStateChange(async (_event, session)=>{
+  user = session?.user || null;
+  if(user){
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    await loadAll();
+  } else {
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+  }
+});
+
+async function loadAll(){
+  const { data: s } = await db.from('user_settings').select('*').eq('user_id', user.id).maybeSingle();
+  if(s) state.settings = s; else {
+    await db.from('user_settings').insert({ user_id:user.id, work_name:'我的工作', monthly_income:0, savings_initial:0, backfill_days:7, track_buffer:true });
+    state.settings = { work_name:'我的工作', monthly_income:0, savings_initial:0, backfill_days:7 };
+  }
+  const { data: b } = await db.from('budget_items').select('*').eq('user_id', user.id).order('sort_order');
+  state.budget.fixed = (b||[]).filter(x=>x.type==='fixed');
+  state.budget.want = (b||[]).filter(x=>x.type==='want');
+
+  const { data: recs } = await db.from('daily_records').select('*').eq('user_id', user.id);
+  state.records = {};
+  (recs||[]).forEach(r=>{
+    state.records[r.date] = { ...r, rewards:[], pressures:[] };
+  });
+  const { data: evs } = await db.from('daily_events').select('*').eq('user_id', user.id);
+  (evs||[]).forEach(e=>{
+    const rec = Object.values(state.records).find(r=>r.id===e.daily_record_id);
+    if(rec){ if(e.event_type==='reward') rec.rewards.push(e); else rec.pressures.push(e); }
+  });
+  renderCalendar(); renderSalary(); renderReport(); fillSettings();
+}
+
+function calcSalary(){
+  const income = +state.settings.monthly_income || 0;
+  const fixedTotal = state.budget.fixed.reduce((s,i)=>s+(+i.amount||0),0);
+  const wantTotal = state.budget.want.reduce((s,i)=>s+(+i.amount||0),0);
+  const fixedScore = fixedTotal>0 ? Math.min(1, income/fixedTotal)*50 : 0;
+  const disposable = income - fixedTotal;
+  const wantScore = wantTotal>0 ? Math.min(1, Math.max(0,disposable)/wantTotal)*50 : 0;
+  return { income, fixedTotal, wantTotal, disposable, fixedScore:round1(fixedScore), wantScore:round1(wantScore), total:round1(fixedScore+wantScore) };
+}
+function calcDayNet(rec){
+  if(!rec) return null;
+  if(rec.work_status==='leave'||rec.work_status==='rest'){
+    let n=0; (rec.rewards||[]).forEach(r=>n+=+r.score); (rec.pressures||[]).forEach(p=>n+=+p.score); return round1(n);
+  }
+  let net=-1;
+  if(rec.overtime_type==='unpaid') net -= Math.min(3, +rec.overtime_hours||0)*1;
+  else if(rec.overtime_type==='paid') net -= Math.min(1.5, (+rec.overtime_hours||0)*0.5);
+  (rec.rewards||[]).forEach(r=>net+=+r.score);
+  (rec.pressures||[]).forEach(p=>net+=+p.score);
+  return round1(net);
+}
+function getLevel(rec){
+  if(!rec) return null;
+  if(rec.work_status==='leave'||rec.work_status==='rest') return 'leave';
+  const net = calcDayNet(rec);
+  if(net>=2) return 'excellent';
+  if(net>=0.5) return 'good';
+  if(net>=-1) return 'normal';
+  if(net>=-3) return 'unhappy';
+  return 'very_unhappy';
+}
+
+function changeMonth(d){ currentMonth+=d; if(currentMonth<0){currentMonth=11;currentYear--;} if(currentMonth>11){currentMonth=0;currentYear++;} renderCalendar(); }
+
+function renderCalendar(){
+  document.getElementById('calendarTitle').textContent = `${currentYear}年${currentMonth+1}月`;
+  document.getElementById('headerWorkName').textContent = state.settings.work_name || '我的工作';
+  document.getElementById('headerIncome').textContent = state.settings.monthly_income || 0;
+
+  const grid = document.getElementById('calendarGrid'); grid.innerHTML='';
+  const firstDay = new Date(currentYear,currentMonth,1).getDay();
+  const days = new Date(currentYear,currentMonth+1,0).getDate();
+  const today = todayStr();
+
+  for(let i=0;i<firstDay;i++){ const b=document.createElement('div'); b.className='aspect-square'; grid.appendChild(b); }
+  for(let d=1; d<=days; d++){
+    const key = dateKey(currentYear,currentMonth,d);
+    const rec = state.records[key];
+    const lv = rec ? getLevel(rec) : null;
+    const btn = document.createElement('button');
+    btn.className='aspect-square rounded-lg flex flex-col items-center justify-center text-xs font-semibold border border-slate-100';
+    if(lv){ btn.style.background=LEVEL_COLOR[lv]; btn.style.color='#fff'; }
+    else btn.classList.add('bg-slate-50','text-slate-600');
+    if(key===today) btn.classList.add('ring-2','ring-blue-500');
+    const net = rec ? calcDayNet(rec) : null;
+    btn.innerHTML = `<span>${d}</span>${rec?`<span class="text-[9px]">${net>=0?'+':''}${net}</span>`:''}`;
+    btn.onclick = ()=>openDayModal(key);
+    grid.appendChild(btn);
+  }
+  renderStats();
+}
+
+function renderStats(){
+  const counts={excellent:0,good:0,normal:0,unhappy:0,very_unhappy:0,leave:0};
+  let monthNet=0, unpaidH=0, paidH=0, rc=0, pc=0;
+  for(let d=1;d<=31;d++){
+    const key=dateKey(currentYear,currentMonth,d); const rec=state.records[key]; if(!rec) continue;
+    counts[getLevel(rec)]++; monthNet+=calcDayNet(rec);
+    if(rec.overtime_type==='unpaid') unpaidH+=(+rec.overtime_hours||0);
+    if(rec.overtime_type==='paid') paidH+=(+rec.overtime_hours||0);
+    rc+=(rec.rewards||[]).length; pc+=(rec.pressures||[]).length;
+  }
+  monthNet=round1(monthNet);
+  document.getElementById('monthNetBadge').textContent=`淨值 ${monthNet>=0?'+':''}${monthNet}`;
+  document.getElementById('headerNet').textContent = monthNet>=0?`+${monthNet}`:monthNet;
+  const cs=document.getElementById('colorStats'); cs.innerHTML='';
+  Object.keys(counts).forEach(lv=>{
+    const div=document.createElement('div'); div.className='rounded-xl p-2';
+    div.style.background=LEVEL_COLOR[lv]+'22';
+    div.innerHTML=`<p class="text-[10px] text-slate-500">${LEVEL_NAME[lv]}</p><p class="font-bold">${counts[lv]}</p>`;
+    cs.appendChild(div);
+  });
+  document.getElementById('statUnpaid').textContent=unpaidH+' h';
+  document.getElementById('statPaid').textContent=paidH+' h';
+  document.getElementById('statEvents').textContent=`${rc} / ${pc}`;
+}
+
+function openDayModal(key){
+  const today=todayStr();
+  if(key>today){ showToast('不能記錄未來日期','error'); return; }
+  const diff=Math.floor((new Date(today)-new Date(key))/86400000);
+  if(diff>(+state.settings.backfill_days||7)){ showToast(`只能補簽最近 ${state.settings.backfill_days||7} 天`,'error'); return; }
+
+  modalDateStr=key; const rec=state.records[key];
+  modalStatus=rec?.work_status||'work'; modalOT=rec?.overtime_type||'none';
+  modalRewards=rec?.rewards?JSON.parse(JSON.stringify(rec.rewards)):[];
+  modalPressures=rec?.pressures?JSON.parse(JSON.stringify(rec.pressures)):[];
+  document.getElementById('modalDate').textContent=key+(key===today?'（今天）':'（補簽）');
+  document.getElementById('otHours').value=rec?.overtime_hours||'';
+  document.getElementById('modalNote').value=rec?.note||'';
+  document.getElementById('rewardTag').innerHTML=REWARD_TAGS.map(t=>`<option>${esc(t)}</option>`).join('');
+  document.getElementById('pressureTag').innerHTML=PRESSURE_TAGS.map(t=>`<option>${esc(t)}</option>`).join('');
+  syncStatusUI(); syncOTUI(); renderEventLists(); updatePreview();
+  const m=document.getElementById('dayModal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeDayModal(){ const m=document.getElementById('dayModal'); m.classList.add('hidden'); m.classList.remove('flex'); modalDateStr=null; }
+function syncStatusUI(){
+  document.querySelectorAll('.statusBtn').forEach(b=>{
+    const a=b.dataset.status===modalStatus;
+    b.className=`statusBtn px-2 py-2 rounded-xl text-xs font-semibold border ${a?'bg-blue-600 text-white border-blue-600':'bg-white text-slate-600 border-slate-200'}`;
+  });
+  document.getElementById('overtimeBlock').style.display = modalStatus==='work'?'block':'none';
+}
+function syncOTUI(){
+  document.querySelectorAll('.otBtn').forEach(b=>{
+    const a=b.dataset.ot===modalOT;
+    b.className=`otBtn px-2 py-2 rounded-xl text-xs font-semibold border ${a?'bg-blue-600 text-white border-blue-600':'bg-white text-slate-600 border-slate-200'}`;
+  });
+}
+document.querySelectorAll('.statusBtn').forEach(b=>b.onclick=()=>{modalStatus=b.dataset.status;syncStatusUI();updatePreview();});
+document.querySelectorAll('.otBtn').forEach(b=>b.onclick=()=>{modalOT=b.dataset.ot;syncOTUI();updatePreview();});
+
+function addEvent(type){
+  const tag=document.getElementById(type==='reward'?'rewardTag':'pressureTag').value;
+  const lvl=parseInt(document.getElementById(type==='reward'?'rewardLevel':'pressureLevel').value);
+  const score=type==='reward'?lvl:-lvl;
+  const item={tag,level:lvl,score};
+  if(type==='reward') modalRewards.push(item); else modalPressures.push(item);
+  renderEventLists(); updatePreview();
+}
+function removeEvent(type,idx){ if(type==='reward') modalRewards.splice(idx,1); else modalPressures.splice(idx,1); renderEventLists(); updatePreview(); }
+function renderEventLists(){
+  document.getElementById('rewardList').innerHTML=modalRewards.map((r,i)=>`<div class="flex justify-between items-center text-xs bg-emerald-50 rounded-lg px-2 py-1.5"><span>${esc(r.tag)} <b class="text-emerald-700">+${r.score}</b></span><button onclick="removeEvent('reward',${i})" class="text-rose-500">×</button></div>`).join('');
+  document.getElementById('pressureList').innerHTML=modalPressures.map((p,i)=>`<div class="flex justify-between items-center text-xs bg-rose-50 rounded-lg px-2 py-1.5"><span>${esc(p.tag)} <b class="text-rose-700">${p.score}</b></span><button onclick="removeEvent('pressure',${i})" class="text-rose-500">×</button></div>`).join('');
+}
+function updatePreview(){
+  const temp={work_status:modalStatus,overtime_type:modalOT,overtime_hours:+document.getElementById('otHours').value||0,rewards:modalRewards,pressures:modalPressures};
+  const net=calcDayNet(temp); const lv=getLevel(temp);
+  document.getElementById('modalNetPreview').innerHTML=`淨值：<b>${net>=0?'+':''}${net}</b> · 檔位：<span style="color:${LEVEL_COLOR[lv]}" class="font-bold">${LEVEL_NAME[lv]}</span>`;
+}
+document.getElementById('otHours').addEventListener('input',updatePreview);
+
+async function saveDayModal(){
+  if(!modalDateStr) return;
+  const reward_total=modalRewards.reduce((s,r)=>s+ +r.score,0);
+  const pressure_total=modalPressures.reduce((s,p)=>s+ +p.score,0);
+  const recObj={
+    user_id:user.id, date:modalDateStr, work_status:modalStatus, overtime_type:modalOT,
+    overtime_hours:+document.getElementById('otHours').value||0,
+    reward_total, pressure_total,
+    base_cost: modalStatus==='work'?1:0,
+    overtime_cost: modalStatus==='work'?(modalOT==='unpaid'?Math.min(3,+document.getElementById('otHours').value||0):modalOT==='paid'?Math.min(1.5,(+document.getElementById('otHours').value||0)*0.5):0):0,
+    daily_net: calcDayNet({work_status:modalStatus,overtime_type:modalOT,overtime_hours:+document.getElementById('otHours').value||0,rewards:modalRewards,pressures:modalPressures}),
+    level: getLevel({work_status:modalStatus,overtime_type:modalOT,overtime_hours:+document.getElementById('otHours').value||0,rewards:modalRewards,pressures:modalPressures}),
+    manual_override:false, note:document.getElementById('modalNote').value.trim(),
+    is_backfill: modalDateStr!==todayStr()
+  };
+  let { data: existing } = await db.from('daily_records').select('id').eq('user_id',user.id).eq('date',modalDateStr).maybeSingle();
+  let recordId;
+  if(existing){
+    await db.from('daily_records').update(recObj).eq('id',existing.id);
+    recordId=existing.id;
+    await db.from('daily_events').delete().eq('daily_record_id',recordId);
+  } else {
+    const { data: inserted, error } = await db.from('daily_records').insert(recObj).select().single();
+    if(error){ showToast(error.message,'error'); return; }
+    recordId=inserted.id;
+  }
+  const events=[];
+  modalRewards.forEach(r=>events.push({user_id:user.id,daily_record_id:recordId,event_type:'reward',tag:r.tag,level:String(r.level),score:r.score,note:''}));
+  modalPressures.forEach(p=>events.push({user_id:user.id,daily_record_id:recordId,event_type:'pressure',tag:p.tag,level:String(p.level),score:p.score,note:''}));
+  if(events.length) await db.from('daily_events').insert(events);
+  closeDayModal(); await loadAll(); showToast('已儲存');
+}
+
+async function deleteDayRecord(){
+  if(!modalDateStr) return;
+  const rec=state.records[modalDateStr];
+  if(rec){
+    await db.from('daily_events').delete().eq('daily_record_id',rec.id);
+    await db.from('daily_records').delete().eq('id',rec.id);
+  }
+  closeDayModal(); await loadAll(); showToast('已刪除');
+}
+
+function renderSalary(){
+  const s=calcSalary();
+  document.getElementById('salaryTotal').textContent=s.total;
+  document.getElementById('fixedScoreBadge').textContent=`${s.fixedScore}/50`;
+  document.getElementById('wantScoreBadge').textContent=`${s.wantScore}/50`;
+  document.getElementById('infoIncome').textContent=s.income;
+  document.getElementById('infoDisposable').textContent=s.disposable;
+  renderBudgetList('fixed',state.budget.fixed);
+  renderBudgetList('want',state.budget.want);
+}
+function renderBudgetList(type,items){
+  const el=document.getElementById(type==='fixed'?'fixedList':'wantList');
+  el.innerHTML = items.length===0?`<p class="text-xs text-slate-400 text-center py-2">尚未添加</p>`:'';
+  items.forEach((item,idx)=>{
+    const row=document.createElement('div'); row.className='flex items-center gap-2';
+    row.innerHTML=`<span class="flex-1 text-sm truncate">${esc(item.name)}</span><span class="font-semibold">${item.amount}</span><button onclick="removeBudgetItem('${type}',${item.id})" class="text-slate-400 hover:text-rose-500">×</button>`;
+    el.appendChild(row);
+  });
+}
+async function addBudgetItem(type){
+  const nameEl=document.getElementById(type==='fixed'?'newFixedName':'newWantName');
+  const amtEl=document.getElementById(type==='fixed'?'newFixedAmount':'newWantAmount');
+  const name=nameEl.value.trim(); const amount=+amtEl.value;
+  if(!name) return showToast('請輸入名稱','error');
+  if(!(amount>0)) return showToast('請輸入金額','error');
+  if(state.budget[type].length>=5) return showToast('最多 5 項','error');
+  await db.from('budget_items').insert({user_id:user.id,type,name,amount});
+  nameEl.value=''; amtEl.value=''; await loadAll();
+}
+async function removeBudgetItem(type,id){
+  await db.from('budget_items').delete().eq('id',id).eq('user_id',user.id);
+  await loadAll();
+}
+
+function renderReport(){
+  const s=calcSalary();
+  const counts={excellent:0,good:0,normal:0,unhappy:0,very_unhappy:0,leave:0};
+  let monthNet=0, unpaidH=0, paidH=0, rc=0, pc=0;
+  const rTags={}, pTags={};
+  for(let d=1;d<=31;d++){
+    const key=dateKey(currentYear,currentMonth,d); const rec=state.records[key]; if(!rec) continue;
+    counts[getLevel(rec)]++; monthNet+=calcDayNet(rec);
+    if(rec.overtime_type==='unpaid') unpaidH+=(+rec.overtime_hours||0);
+    if(rec.overtime_type==='paid') paidH+=(+rec.overtime_hours||0);
+    (rec.rewards||[]).forEach(r=>{rc++; rTags[r.tag]=(rTags[r.tag]||0)+1;});
+    (rec.pressures||[]).forEach(p=>{pc++; pTags[p.tag]=(pTags[p.tag]||0)+1;});
+  }
+  monthNet=round1(monthNet);
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(k)}×${v}`).join('、')||'—';
+  document.getElementById('reportContent').innerHTML=`
+    <div class="p-4 rounded-2xl bg-indigo-50"><p class="text-xs">薪資滿意度</p><p class="text-3xl font-extrabold text-indigo-700">${s.total}<span class="text-sm text-slate-400">/100</span></p><p class="text-xs">固定 ${s.fixedScore}/50 · 想要 ${s.wantScore}/50</p></div>
+    <div class="grid grid-cols-2 gap-2">
+      <div class="p-3 rounded-xl bg-slate-50"><p class="text-xs">本月淨值</p><p class="text-xl font-bold ${monthNet>=0?'text-emerald-600':'text-rose-600'}">${monthNet>=0?'+':''}${monthNet}</p></div>
+      <div class="p-3 rounded-xl bg-slate-50"><p class="text-xs">無薪/有薪</p><p class="text-xl font-bold">${unpaidH}h / ${paidH}h</p></div>
+    </div>
+    <div class="p-4 rounded-2xl bg-slate-50"><p class="text-xs font-bold mb-2">六色天數</p><div class="grid grid-cols-3 gap-2 text-center text-xs">${Object.keys(counts).map(lv=>`<div class="rounded-xl p-2" style="background:${LEVEL_COLOR[lv]}22"><p class="text-[10px]">${LEVEL_NAME[lv]}</p><p class="font-bold">${counts[lv]}</p></div>`).join('')}</div></div>
+    <div class="p-4 rounded-2xl bg-slate-50 text-xs space-y-1"><p><b>獎勵：</b>${rc} 次 · ${top(rTags)}</p><p><b>壓榨：</b>${pc} 次 · ${top(pTags)}</p></div>
+  `;
+}
+
+function fillSettings(){
+  document.getElementById('setWorkName').value=state.settings.work_name||'';
+  document.getElementById('setIncome').value=state.settings.monthly_income||'';
+  document.getElementById('setSavings').value=state.settings.savings_initial||'';
+  document.getElementById('setBackfill').value=state.settings.backfill_days||7;
+}
+async function saveSettings(){
+  await db.from('user_settings').update({
+    work_name:document.getElementById('setWorkName').value.trim()||'我的工作',
+    monthly_income:+document.getElementById('setIncome').value||0,
+    savings_initial:+document.getElementById('setSavings').value||0,
+    backfill_days:+document.getElementById('setBackfill').value||7
+  }).eq('user_id',user.id);
+  await loadAll(); showToast('設定已儲存');
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`work-value-${todayStr()}.json`; a.click();
+}
+async function deleteAccountData(){
+  if(!confirm('確定刪除你所有雲端資料？')) return;
+  await db.from('daily_events').delete().eq('user_id',user.id);
+  await db.from('daily_records').delete().eq('user_id',user.id);
+  await db.from('budget_items').delete().eq('user_id',user.id);
+  await db.from('user_settings').delete().eq('user_id',user.id);
+  await loadAll(); showToast('已刪除');
+}
+
+document.querySelectorAll('.tabBtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tabBtn').forEach(b=>{b.classList.remove('bg-blue-600','text-white');b.classList.add('text-slate-600');});
+    document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('bg-blue-600','text-white'); btn.classList.remove('text-slate-600');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='calendar') renderCalendar();
+    if(btn.dataset.tab==='salary') renderSalary();
+    if(btn.dataset.tab==='report') renderReport();
+    if(btn.dataset.tab==='settings') fillSettings();
+  });
+});
+</script>
+</body>
+</html>
