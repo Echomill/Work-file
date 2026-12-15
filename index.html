@@ -180,6 +180,39 @@
   </div>
 </div>
 
+<!-- Onboarding Modal -->
+<div id="onboardingModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+    <h3 class="text-lg font-bold">欢迎使用，先做基础设置</h3>
+    <p class="text-xs text-slate-500">填写后，系统才能计算你的薪资生活满意度。</p>
+    <div>
+      <label class="text-xs font-semibold text-slate-600">工作名称</label>
+      <input id="obWorkName" class="w-full px-3 py-2 rounded-xl border text-sm" placeholder="例如：小牛马">
+    </div>
+    <div>
+      <label class="text-xs font-semibold text-slate-600">税后平均月收入</label>
+      <input id="obIncome" type="number" class="w-full px-3 py-2 rounded-xl border text-sm" placeholder="例如：3000">
+    </div>
+    <button onclick="saveOnboarding()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">保存并去添加开销</button>
+  </div>
+</div>
+
+<!-- Monthly Salary Confirm Modal -->
+<div id="salaryConfirmModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+    <h3 class="text-lg font-bold">本月薪资有变化吗？</h3>
+    <p class="text-xs text-slate-500">上个月月收入：<span id="prevIncomeText"></span></p>
+    <div>
+      <label class="text-xs font-semibold text-slate-600">本月月收入</label>
+      <input id="newIncomeInput" type="number" class="w-full px-3 py-2 rounded-xl border text-sm">
+    </div>
+    <div class="flex gap-2">
+      <button onclick="confirmSalaryKeep()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-sm">沿用上个月</button>
+      <button onclick="confirmSalaryUpdate()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">更新薪资</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://tpykfgaqvnvsddnynorh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_aR-aIovxUIHku7pGxwevcQ_M7z093nb';
@@ -257,6 +290,78 @@ async function loadAll(){
     if(rec){ if(e.event_type==='reward') rec.rewards.push(e); else rec.pressures.push(e); }
   });
   renderCalendar(); renderSalary(); renderReport(); fillSettings();
+  checkOnboardingAndMonthly();
+}
+
+async function checkOnboardingAndMonthly() {
+  const income = +state.settings.monthly_income || 0;
+  const hasFixed = state.budget.fixed.length > 0;
+
+  if (income <= 0 || !hasFixed) {
+    showOnboardingModal();
+    return;
+  }
+
+  const now = new Date();
+  const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const confirmed = state.settings.last_salary_confirm_month;
+
+  if (confirmed !== ym) {
+    showSalaryConfirmModal(ym);
+  }
+}
+
+function showOnboardingModal() {
+  document.getElementById('obWorkName').value = state.settings.work_name || '';
+  document.getElementById('obIncome').value = state.settings.monthly_income || '';
+  const m = document.getElementById('onboardingModal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+
+async function saveOnboarding() {
+  const workName = document.getElementById('obWorkName').value.trim() || '我的工作';
+  const income = +document.getElementById('obIncome').value || 0;
+  if (income <= 0) return showToast('请输入月收入', 'error');
+
+  await db.from('user_settings').update({
+    work_name: workName,
+    monthly_income: income
+  }).eq('user_id', user.id);
+
+  document.getElementById('onboardingModal').classList.add('hidden');
+  await loadAll();
+  document.querySelector('.tabBtn[data-tab="salary"]').click();
+  showToast('请添加固定开销和想要需求');
+}
+
+function showSalaryConfirmModal(ym) {
+  document.getElementById('prevIncomeText').textContent = state.settings.monthly_income || 0;
+  document.getElementById('newIncomeInput').value = state.settings.monthly_income || 0;
+  const m = document.getElementById('salaryConfirmModal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  m.dataset.ym = ym;
+}
+
+async function confirmSalaryKeep() {
+  const ym = document.getElementById('salaryConfirmModal').dataset.ym;
+  await db.from('user_settings').update({ last_salary_confirm_month: ym }).eq('user_id', user.id);
+  document.getElementById('salaryConfirmModal').classList.add('hidden');
+  await loadAll();
+}
+
+async function confirmSalaryUpdate() {
+  const ym = document.getElementById('salaryConfirmModal').dataset.ym;
+  const newIncome = +document.getElementById('newIncomeInput').value || 0;
+  if (newIncome <= 0) return showToast('请输入月收入', 'error');
+
+  await db.from('user_settings').update({
+    monthly_income: newIncome,
+    last_salary_confirm_month: ym
+  }).eq('user_id', user.id);
+
+  document.getElementById('salaryConfirmModal').classList.add('hidden');
+  await loadAll();
+  showToast('薪资已更新');
 }
 
 function calcSalary(){
