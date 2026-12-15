@@ -2,141 +2,258 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>奋斗吧！牛马！｜Work Value Tracker</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>奋斗吧！小牛马！</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  body { font-family: system-ui, -apple-system, 'Noto Sans TC', sans-serif; background:#f1f5f9; }
-  .no-scrollbar::-webkit-scrollbar{display:none}
-  .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
-  .tab-section{display:none}
-  .tab-section.active{display:block}
+:root{
+  --gold:#e8c26a;--jade:#5fe3c0;--cream:#fff3d4;--mut:#a9d6ca;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --m1:#3fd9a0;--m2:#9be37a;--m3:#4cc3e8;--m4:#f6a23a;--m5:#e5484d;--m6:#9aa7b5;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--serif);color:var(--cream);min-height:100vh;background:#0a1a3d;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
 
-  /* ===== 新登录页国风 UI（限定在 #authScreen） ===== */
-  #authScreen{
-    --gold:#e8c26a;--jade:#5fe3c0;--cream:#fff3d4;
-    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
-    font-family:var(--serif);color:var(--cream);background:#0a1a3d;overflow-x:hidden;
-  }
-  #authScreen *{box-sizing:border-box;margin:0}
-  #authScreen .bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-  #authScreen .bg svg{width:100%;height:100%;display:block}
-  #authScreen .cloud{fill:rgba(180,240,230,.14);stroke:var(--gold);stroke-width:1.3;animation:drift 14s ease-in-out infinite alternate}
-  #authScreen .c2{animation-duration:19s;animation-delay:-5s}
-  #authScreen .c3{animation-duration:23s;animation-delay:-9s}
-  @keyframes drift{to{transform:translateX(22px)}}
-  #authScreen .star{fill:#fff;animation:tw 3s ease-in-out infinite}
-  #authScreen .star:nth-child(2n){animation-delay:-1s}
-  #authScreen .star:nth-child(3n){animation-delay:-2s}
-  @keyframes tw{50%{opacity:.2}}
-  #authScreen .crane{fill:#fff;stroke:#fff;stroke-width:.8;animation:fly 26s linear infinite}
-  #authScreen .crane.b{animation-duration:34s;animation-delay:-14s}
-  @keyframes fly{from{transform:translate(-60px,0)}to{transform:translate(480px,-40px)}}
-  #authScreen .rip{fill:none;stroke:rgba(120,255,220,.55);stroke-width:1;transform-box:fill-box;transform-origin:center;animation:rip 5s ease-out infinite}
-  #authScreen .rip:nth-of-type(2){animation-delay:-2s}
-  #authScreen .rip:nth-of-type(3){animation-delay:-3.5s}
-  @keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
-  #authScreen .glow{animation:glow 4s ease-in-out infinite alternate}
-  @keyframes glow{to{opacity:.6}}
+/* ===== Toast ===== */
+#toastContainer{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;width:91%;max-width:360px;pointer-events:none}
+.toast{background:#071533;color:#fff3d4;border:1px solid var(--gold);padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px;opacity:0;transform:translateY(-8px);transition:all .3s}
+.toast.error{background:#7f1d1d;border-color:#fca5a5;color:#ffe4e6}
+.toast.show{opacity:1;transform:translateY(0)}
 
-  #authScreen .lantern{position:fixed;z-index:1;width:22px;height:28px;border-radius:45% 45% 40% 40%;
-    background:radial-gradient(circle at 50% 40%,#fff2a8,#f6b73c 60%,#d9822b);
-    box-shadow:0 0 18px 6px rgba(255,200,80,.55);
-    animation:sway 4s ease-in-out infinite alternate,bob 6s ease-in-out infinite;transform-origin:50% -20px}
-  #authScreen .lantern::before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:22px;background:var(--gold)}
-  #authScreen .lantern::after{content:"";position:absolute;left:50%;bottom:-12px;width:2px;height:12px;background:#e0562b;transform:translateX(-50%)}
-  #authScreen .l1{top:42px;left:7%}
-  #authScreen .l2{top:90px;right:8%;transform:scale(1.3);animation-delay:-1s}
-  #authScreen .l3{top:230px;left:3%;transform:scale(.7);animation-delay:-2s}
-  #authScreen .l4{top:30px;right:30%;transform:scale(.6);animation-delay:-3s}
-  @keyframes sway{from{rotate:-6deg}to{rotate:6deg}}
-  @keyframes bob{50%{translate:0 10px}}
+/* ===== 登录页（限定 #authScreen） ===== */
+#authScreen{position:fixed;inset:0;z-index:40;overflow-y:auto;font-family:var(--serif);color:var(--cream);background:#0a1a3d}
+#authScreen *{box-sizing:border-box;margin:0}
+#authScreen .bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#authScreen .bg svg{width:100%;height:100%;display:block}
+#authScreen .cloud{fill:rgba(180,240,230,.14);stroke:var(--gold);stroke-width:1.3;animation:drift 14s ease-in-out infinite alternate}
+#authScreen .c2{animation-duration:19s;animation-delay:-5s}
+#authScreen .c3{animation-duration:23s;animation-delay:-9s}
+@keyframes drift{to{transform:translateX(22px)}}
+#authScreen .star{fill:#fff;animation:tw 3s ease-in-out infinite}
+#authScreen .star:nth-child(2n){animation-delay:-1s}
+#authScreen .star:nth-child(3n){animation-delay:-2s}
+@keyframes tw{50%{opacity:.2}}
+#authScreen .crane{fill:#fff;stroke:#fff;stroke-width:.8;animation:fly 26s linear infinite}
+#authScreen .crane.b{animation-duration:34s;animation-delay:-14s}
+@keyframes fly{from{transform:translate(-60px,0)}to{transform:translate(480px,-40px)}}
+#authScreen .rip{fill:none;stroke:rgba(120,255,220,.55);stroke-width:1;transform-box:fill-box;transform-origin:center;animation:rip 5s ease-out infinite}
+#authScreen .rip:nth-of-type(2){animation-delay:-2s}
+#authScreen .rip:nth-of-type(3){animation-delay:-3.5s}
+@keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+#authScreen .glow{animation:glow 4s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.6}}
+#authScreen .lantern{position:fixed;z-index:1;width:22px;height:28px;border-radius:45% 45% 40% 40%;
+  background:radial-gradient(circle at 50% 40%,#fff2a8,#f6b73c 60%,#d9822b);
+  box-shadow:0 0 18px 6px rgba(255,200,80,.55);
+  animation:sway 4s ease-in-out infinite alternate,bob 6s ease-in-out infinite;transform-origin:50% -20px}
+#authScreen .lantern::before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:22px;background:var(--gold)}
+#authScreen .lantern::after{content:"";position:absolute;left:50%;bottom:-12px;width:2px;height:12px;background:#e0562b;transform:translateX(-50%)}
+#authScreen .l1{top:42px;left:7%}
+#authScreen .l2{top:90px;right:8%;transform:scale(1.3);animation-delay:-1s}
+#authScreen .l3{top:230px;left:3%;transform:scale(.7);animation-delay:-2s}
+#authScreen .l4{top:30px;right:30%;transform:scale(.6);animation-delay:-3s}
+@keyframes sway{from{rotate:-6deg}to{rotate:6deg}}
+@keyframes bob{50%{translate:0 10px}}
+#authScreen .wrap{position:relative;z-index:2;max-width:420px;margin:0 auto;padding:11vh 18px 60px}
+#authScreen .card{position:relative;padding:34px 24px 26px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(14,40,80,.62),rgba(8,50,60,.55));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(232,194,106,.7);
+  box-shadow:0 0 0 5px rgba(232,194,106,.12),0 18px 50px rgba(0,10,30,.55),inset 0 0 40px rgba(95,227,192,.08);
+  animation:rise .8s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+#authScreen .seal{position:absolute;top:-16px;right:18px;width:46px;height:46px;background:#c3262e;color:#ffe9b8;
+  display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1.1;text-align:center;letter-spacing:1px;
+  border-radius:4px;transform:rotate(6deg);box-shadow:0 4px 10px rgba(0,0,0,.4);outline:1px solid #ffe9b8;outline-offset:-4px}
+#authScreen h1{font-size:29px;font-weight:900;letter-spacing:4px;
+  background:linear-gradient(180deg,#fff7da,#e8c26a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 10px rgba(232,194,106,.45))}
+#authScreen .sub{margin:10px 0 6px;font-size:14px;color:#bfe9dc;display:flex;align-items:center;gap:8px}
+#authScreen .sub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+#authScreen label{display:block;margin:16px 0 8px;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+#authScreen .field{position:relative}
+#authScreen input{width:100%;height:50px;padding:0 46px 0 16px;font:inherit;font-size:16px;color:var(--cream);
+  background:rgba(5,20,45,.55);border:1px solid rgba(232,194,106,.45);border-radius:10px;outline:none;transition:.2s}
+#authScreen input::placeholder{color:rgba(255,243,212,.4)}
+#authScreen input:focus{border-color:var(--jade);box-shadow:0 0 0 4px rgba(95,227,192,.2),0 0 18px rgba(95,227,192,.3)}
+#authScreen .eye{position:absolute;right:4px;top:4px;width:42px;height:42px;border:0;background:none;font-size:18px;cursor:pointer;opacity:.75}
+#authScreen .btn{width:100%;height:52px;margin-top:26px;border:1px solid #fff3c0;border-radius:26px;font:inherit;font-size:19px;font-weight:900;
+  letter-spacing:10px;text-indent:10px;color:#3a2200;cursor:pointer;
+  background:linear-gradient(135deg,#ffe49a,#e8b04a 55%,#f3cf78);
+  box-shadow:0 0 24px rgba(255,200,90,.5),0 5px 0 #a8741f;transition:.12s}
+#authScreen .btn:active{transform:translateY(4px);box-shadow:0 0 14px rgba(255,200,90,.5),0 1px 0 #a8741f}
+#authScreen .alt{text-align:center;margin-top:22px;font-size:14px;color:#bfe9dc}
+#authScreen .alt button{font:inherit;font-weight:700;color:var(--jade);background:none;border:0;border-bottom:1px solid var(--jade);margin-left:4px;cursor:pointer}
+#authScreen .tip{margin-top:20px;padding:10px 12px;font-size:13px;line-height:1.6;color:#d8efe6;background:rgba(95,227,192,.1);border-left:3px solid var(--jade);border-radius:3px}
+#authScreen .foot{text-align:center;margin-top:20px;font-size:13px;letter-spacing:4px;color:var(--gold);opacity:.85}
 
-  #authScreen .wrap{position:relative;z-index:2;max-width:420px;margin:0 auto;padding:11vh 18px 60px}
-  #authScreen .card{position:relative;padding:34px 24px 26px;border-radius:14px;
-    background:linear-gradient(160deg,rgba(14,40,80,.62),rgba(8,50,60,.55));
-    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-    border:1px solid rgba(232,194,106,.7);
-    box-shadow:0 0 0 5px rgba(232,194,106,.12),0 18px 50px rgba(0,10,30,.55),inset 0 0 40px rgba(95,227,192,.08);
-    animation:rise .8s ease both}
-  @keyframes rise{from{opacity:0;transform:translateY(26px)}}
-  #authScreen .seal{position:absolute;top:-16px;right:18px;width:46px;height:46px;background:#c3262e;color:#ffe9b8;
-    display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1.1;text-align:center;letter-spacing:1px;
-    border-radius:4px;transform:rotate(6deg);box-shadow:0 4px 10px rgba(0,0,0,.4);outline:1px solid #ffe9b8;outline-offset:-4px}
-  #authScreen h1{font-size:29px;font-weight:900;letter-spacing:4px;
-    background:linear-gradient(180deg,#fff7da,#e8c26a);-webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 10px rgba(232,194,106,.45))}
-  #authScreen .sub{margin:10px 0 6px;font-size:14px;color:#bfe9dc;display:flex;align-items:center;gap:8px}
-  #authScreen .sub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
-  #authScreen label{display:block;margin:16px 0 8px;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--gold)}
-  #authScreen .field{position:relative}
-  #authScreen input{width:100%;height:50px;padding:0 46px 0 16px;font:inherit;font-size:16px;color:var(--cream);
-    background:rgba(5,20,45,.55);border:1px solid rgba(232,194,106,.45);border-radius:10px;outline:none;transition:.2s}
-  #authScreen input::placeholder{color:rgba(255,243,212,.4)}
-  #authScreen input:focus{border-color:var(--jade);box-shadow:0 0 0 4px rgba(95,227,192,.2),0 0 18px rgba(95,227,192,.3)}
-  #authScreen .eye{position:absolute;right:4px;top:4px;width:42px;height:42px;border:0;background:none;font-size:18px;cursor:pointer;opacity:.75}
-  #authScreen .btn{width:100%;height:52px;margin-top:26px;border:1px solid #fff3c0;border-radius:26px;font:inherit;font-size:19px;font-weight:900;
-    letter-spacing:10px;text-indent:10px;color:#3a2200;cursor:pointer;
-    background:linear-gradient(135deg,#ffe49a,#e8b04a 55%,#f3cf78);
-    box-shadow:0 0 24px rgba(255,200,90,.5),0 5px 0 #a8741f;transition:.12s}
-  #authScreen .btn:active{transform:translateY(4px);box-shadow:0 0 14px rgba(255,200,90,.5),0 1px 0 #a8741f}
-  #authScreen .alt{text-align:center;margin-top:22px;font-size:14px;color:#bfe9dc}
-  #authScreen .alt button{font:inherit;font-weight:700;color:var(--jade);background:none;border:0;border-bottom:1px solid var(--jade);margin-left:4px;cursor:pointer}
-  #authScreen .tip{margin-top:20px;padding:10px 12px;font-size:13px;line-height:1.6;color:#d8efe6;background:rgba(95,227,192,.1);border-left:3px solid var(--jade);border-radius:3px}
-  #authScreen .foot{text-align:center;margin-top:20px;font-size:13px;letter-spacing:4px;color:var(--gold);opacity:.85}
-  @media (prefers-reduced-motion:reduce){#authScreen *{animation:none!important}}
+/* ===== 内部页面（国潮风） ===== */
+#appScreen{position:relative;min-height:100vh}
+#appScreen .bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#appScreen .bg svg{width:100%;height:100%;display:block}
+#appScreen .cloud{fill:rgba(180,240,230,.12);stroke:var(--gold);stroke-width:1.2;animation:dr 16s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translateX(20px)}}
+#appScreen .lt{position:fixed;z-index:1;width:18px;height:23px;border-radius:45% 45% 40% 40%;background:radial-gradient(circle at 50% 40%,#fff2a8,#f6b73c 60%,#d9822b);box-shadow:0 0 16px 5px rgba(255,200,80,.5);animation:sw 4s ease-in-out infinite alternate;transform-origin:50% -18px;pointer-events:none}
+#appScreen .lt::before{content:"";position:absolute;left:50%;top:-18px;width:1px;height:18px;background:var(--gold)}
+#appScreen .lt.a{top:14px;left:6%}
+#appScreen .lt.b{top:30px;right:7%;animation-delay:-2s}
+@keyframes sw{from{rotate:-6deg}to{rotate:6deg}}
+
+.app{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:18px 14px 60px}
+.g{background:linear-gradient(160deg,rgba(12,38,78,.66),rgba(8,48,60,.58));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(232,194,106,.45);border-radius:16px;box-shadow:0 14px 40px rgba(0,10,30,.5),inset 0 0 30px rgba(95,227,192,.06)}
+.top{overflow:hidden;margin-top:18px;position:relative}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 18px;background:linear-gradient(120deg,rgba(30,130,130,.55),rgba(40,70,160,.5));border-bottom:1px solid rgba(232,194,106,.4)}
+.hd h1{font-size:24px;letter-spacing:3px;background:linear-gradient(180deg,#fff7da,#e8c26a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hd p{font-size:14px;color:var(--mut);margin-top:4px}
+.seal{position:absolute;top:8px;right:92px;width:30px;height:30px;background:#c3262e;color:#ffe9b8;display:grid;place-items:center;font-size:11px;font-weight:900;line-height:1;border-radius:3px;transform:rotate(6deg);outline:1px solid #ffe9b8;outline-offset:-3px}
+.out{font:inherit;font-size:14px;padding:8px 16px;border-radius:20px;color:var(--cream);background:rgba(255,255,255,.12);border:1px solid rgba(232,194,106,.5);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+.tabs button{font:inherit;font-size:15px;font-weight:700;padding:11px 0;border:0;border-radius:12px;background:none;color:var(--cream);cursor:pointer;transition:.2s}
+.tabs button.on{color:#3a2200;background:linear-gradient(135deg,#ffe49a,#e8b04a);box-shadow:0 0 16px rgba(255,200,90,.45)}
+
+.pane{display:none;margin-top:14px;padding:18px 16px;animation:up .4s ease both}
+.pane.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+h2{font-size:20px;letter-spacing:2px;margin:0 0 14px;color:var(--gold);display:flex;justify-content:space-between;align-items:baseline}
+h2 b{font-size:28px;color:var(--jade)}
+h2 b small{font-size:13px;color:var(--mut);font-weight:400}
+
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mh span{font-size:20px;font-weight:900;letter-spacing:2px}
+.nv{width:40px;height:38px;border-radius:10px;border:1px solid rgba(232,194,106,.4);background:rgba(255,255,255,.07);color:var(--gold);font-size:18px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.wd{font-size:13px;color:var(--mut);padding:4px 0}
+.d{aspect-ratio:1;border-radius:10px;border:1px solid rgba(232,194,106,.18);background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:700;cursor:pointer;line-height:1.15}
+.d small{font-size:10px;font-weight:600;opacity:.9}
+.d.today{outline:2px solid var(--gold);box-shadow:0 0 14px rgba(232,194,106,.6)}
+.d.sel{outline:2px solid var(--jade)}
+.d.m1{background:var(--m1)}.d.m2{background:var(--m2)}.d.m3{background:var(--m3)}
+.d.m4{background:var(--m4)}.d.m5{background:var(--m5)}.d.m6{background:var(--m6)}
+.d[class*=" m"]{color:#06222b;border-color:transparent}
+.lg{display:flex;flex-wrap:wrap;gap:8px 14px;margin:14px 0 4px;font-size:13px;color:var(--mut)}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.box{padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(232,194,106,.2);margin-top:14px}
+.box h3{font-size:16px;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chip{font-size:13px;padding:4px 12px;border-radius:14px;background:rgba(95,227,192,.15);color:var(--jade);font-weight:700}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.six div{padding:10px 4px;border-radius:12px;text-align:center;font-size:13px;color:#06222b;font-weight:600}
+.six b{display:block;font-size:20px;margin-top:2px}
+.six .m1{background:var(--m1)}.six .m2{background:var(--m2)}.six .m3{background:var(--m3)}
+.six .m4{background:var(--m4)}.six .m5{background:var(--m5)}.six .m6{background:var(--m6)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.two .box{margin:0}
+.lb{font-size:13px;color:var(--mut)}
+.v{font-size:24px;font-weight:900;margin-top:4px}
+.neg{color:#ff7b82}
+.pos{color:var(--jade)}
+.big{font-size:54px;font-weight:900;color:var(--jade);line-height:1;text-shadow:0 0 18px rgba(95,227,192,.45)}
+.big small{font-size:18px;color:var(--mut);font-weight:400}
+
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:16px}
+.row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .x{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:0 4px}
+.ck{width:24px;height:24px;flex-shrink:0;border-radius:7px;border:0;background:linear-gradient(135deg,var(--jade),#2fb59a);display:grid;place-items:center;color:#06222b;font-weight:900;font-size:14px;cursor:pointer}
+.ck.off{background:rgba(255,255,255,.08);border:1px solid rgba(232,194,106,.35);color:transparent}
+.empty{text-align:center;color:var(--mut);font-size:14px;padding:8px}
+
+#appScreen input,#appScreen select,#appScreen textarea{width:100%;font:inherit;font-size:16px;color:var(--cream);background:rgba(5,20,45,.55);border:1px solid rgba(232,194,106,.4);border-radius:12px;outline:none;transition:.2s}
+#appScreen input,#appScreen select{height:48px;padding:0 16px}
+#appScreen textarea{padding:12px 14px;min-height:76px;resize:vertical}
+#appScreen select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 22px) 21px,calc(100% - 16px) 21px;background-size:6px 6px;background-repeat:no-repeat}
+#appScreen select option{color:#0a1a3d;background:#fff}
+#appScreen input::placeholder,#appScreen textarea::placeholder{color:rgba(255,243,212,.4)}
+#appScreen input:focus,#appScreen select:focus,#appScreen textarea:focus{border-color:var(--jade);box-shadow:0 0 0 4px rgba(95,227,192,.2)}
+
+.add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.add input:first-child{grid-column:1/-1}
+.btn{height:48px;padding:0 20px;border-radius:24px;border:1px solid #fff3c0;font:inherit;font-weight:900;letter-spacing:3px;color:#3a2200;cursor:pointer;background:linear-gradient(135deg,#ffe49a,#e8b04a);box-shadow:0 0 18px rgba(255,200,90,.4),0 4px 0 #a8741f;transition:.12s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a8741f}
+.btn.jade{background:linear-gradient(135deg,#8ff3d6,#2fb59a);border-color:#c8fff0;box-shadow:0 0 16px rgba(95,227,192,.4),0 4px 0 #1b7f6b;color:#04302a}
+.set{display:flex;flex-direction:column;gap:12px}
+.set .btn{width:100%;height:52px;font-size:18px}
+.ghost{background:none;border:1px solid rgba(232,194,106,.4);color:var(--gold);box-shadow:none!important;border-radius:26px;height:48px;font:inherit;cursor:pointer;letter-spacing:2px}
+.danger{background:rgba(229,72,77,.15);border:1px solid rgba(229,72,77,.5);color:#ff9aa0;border-radius:26px;height:48px;font:inherit;cursor:pointer}
+.rw{font-size:15px;line-height:1.9}
+.rw b{color:var(--gold)}
+.foot{text-align:center;margin-top:22px;font-size:13px;letter-spacing:4px;color:var(--gold);opacity:.8}
+
+/* ===== 弹窗 ===== */
+.modal{position:fixed;inset:0;background:rgba(2,10,25,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.modal.hidden{display:none!important}
+.modal-card{width:100%;max-width:430px;padding:20px;border-radius:16px;position:relative;max-height:90vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h3{font-size:18px;color:var(--gold);letter-spacing:1px}
+.close-x{background:none;border:0;color:var(--mut);font-size:24px;cursor:pointer;line-height:1;padding:0 4px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.seg-btn{font:inherit;font-size:14px;padding:9px 4px;border-radius:10px;border:1px solid rgba(232,194,106,.35);background:rgba(255,255,255,.06);color:var(--cream);cursor:pointer;transition:.15s}
+.seg-btn.on{background:linear-gradient(135deg,#ffe49a,#e8b04a);color:#3a2200;border-color:#fff3c0;font-weight:900}
+.ev-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;font-size:13px;margin-top:6px}
+.ev-row.reward{background:rgba(63,217,160,.18);border:1px solid rgba(63,217,160,.35)}
+.ev-row.pressure{background:rgba(229,72,77,.18);border:1px solid rgba(229,72,77,.35)}
+.ev-row button{background:none;border:0;color:#ff9aa0;font-size:16px;cursor:pointer}
+.mini-row{display:flex;gap:6px;margin-top:6px}
+.mini-row select{height:40px!important;padding:0 26px 0 10px!important;font-size:14px!important;background-position:calc(100% - 18px) 17px,calc(100% - 12px) 17px!important}
+.mini-row button{flex-shrink:0;height:40px;padding:0 14px;border-radius:10px;border:0;font:inherit;font-weight:700;cursor:pointer}
+.sec-label{display:block;margin:12px 0 4px;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--gold)}
+.preview{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(95,227,192,.1);border-left:3px solid var(--jade);font-size:13px;color:#d8efe6}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+.modal-actions .btn{flex:1}
+.modal-actions .danger{padding:0 18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
-<body class="text-slate-800 min-h-screen py-4 px-3">
+<body>
 
-<div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-sm pointer-events-none"></div>
+<div id="toastContainer"></div>
 
-<div id="authScreen" class="fixed inset-0 z-40 overflow-y-auto">
+<!-- ================= 登录页 ================= -->
+<div id="authScreen">
   <div class="bg">
   <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
    <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="L-sky" x1="0" y1="0" x2="0" y2="1">
      <stop offset="0" stop-color="#071533"/><stop offset=".45" stop-color="#143a7a"/><stop offset=".68" stop-color="#2a8fa6"/><stop offset=".8" stop-color="#f4d27a"/><stop offset="1" stop-color="#f4d27a"/>
     </linearGradient>
-    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8fc9"/><stop offset="1" stop-color="#6fcfc0" stop-opacity=".6"/></linearGradient>
-    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5d9b"/><stop offset="1" stop-color="#2fb59a"/></linearGradient>
-    <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a5c"/><stop offset="1" stop-color="#14705f"/></linearGradient>
-    <linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46d6bb"/><stop offset="1" stop-color="#0b3f6e"/></linearGradient>
-    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
-    <filter id="bl"><feGaussianBlur stdDeviation="9"/></filter>
-    <symbol id="cl" viewBox="0 0 70 34"><path d="M6 28c-6-8 2-16 10-12 2-10 18-12 22-2 8-8 22 0 18 12 8 0 10 10 0 10H10c-6 0-8-4-4-8z"/><path d="M26 22c4-6 12-4 10 2M44 20c3-4 9-2 8 2" fill="none"/></symbol>
+    <linearGradient id="L-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8fc9"/><stop offset="1" stop-color="#6fcfc0" stop-opacity=".6"/></linearGradient>
+    <linearGradient id="L-m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5d9b"/><stop offset="1" stop-color="#2fb59a"/></linearGradient>
+    <linearGradient id="L-m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a5c"/><stop offset="1" stop-color="#14705f"/></linearGradient>
+    <linearGradient id="L-wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46d6bb"/><stop offset="1" stop-color="#0b3f6e"/></linearGradient>
+    <radialGradient id="L-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
+    <filter id="L-bl"><feGaussianBlur stdDeviation="9"/></filter>
+    <symbol id="L-cl" viewBox="0 0 70 34"><path d="M6 28c-6-8 2-16 10-12 2-10 18-12 22-2 8-8 22 0 18 12 8 0 10 10 0 10H10c-6 0-8-4-4-8z"/><path d="M26 22c4-6 12-4 10 2M44 20c3-4 9-2 8 2" fill="none"/></symbol>
    </defs>
-   <rect width="400" height="800" fill="url(#sky)"/>
+   <rect width="400" height="800" fill="url(#L-sky)"/>
    <g>
     <circle class="star" cx="40" cy="40" r="1.2"/><circle class="star" cx="120" cy="70" r="1"/><circle class="star" cx="210" cy="30" r="1.3"/>
     <circle class="star" cx="290" cy="60" r="1"/><circle class="star" cx="360" cy="25" r="1.2"/><circle class="star" cx="80" cy="150" r="1"/>
     <circle class="star" cx="250" cy="140" r="1.1"/><circle class="star" cx="170" cy="110" r="1"/><circle class="star" cx="380" cy="130" r="1"/>
    </g>
-   <circle cx="318" cy="86" r="16" fill="#fff6d2"/><circle cx="318" cy="86" r="40" fill="url(#sun)" opacity=".5"/>
-   <use class="cloud c1" href="#cl" x="-10" y="120" width="110" height="54"/>
-   <use class="cloud c2" href="#cl" x="270" y="170" width="120" height="58"/>
-   <use class="cloud c3" href="#cl" x="120" y="300" width="90" height="44"/>
-   <use class="cloud c2" href="#cl" x="-20" y="420" width="100" height="48"/>
+   <circle cx="318" cy="86" r="16" fill="#fff6d2"/><circle cx="318" cy="86" r="40" fill="url(#L-sun)" opacity=".5"/>
+   <use class="cloud c1" href="#L-cl" x="-10" y="120" width="110" height="54"/>
+   <use class="cloud c2" href="#L-cl" x="270" y="170" width="120" height="58"/>
+   <use class="cloud c3" href="#L-cl" x="120" y="300" width="90" height="44"/>
+   <use class="cloud c2" href="#L-cl" x="-20" y="420" width="100" height="48"/>
    <g class="crane" transform="translate(0,200)"><path d="M0 0Q8-9 16 0Q8-3 0 0ZM16 0Q24-9 32 0Q24-3 16 0Z"/></g>
    <g class="crane b" transform="translate(0,260)"><path d="M0 0Q6-7 12 0Q6-2 0 0ZM12 0Q18-7 24 0Q18-2 12 0Z"/></g>
-   <ellipse class="glow" cx="200" cy="560" rx="200" ry="70" fill="#ffd27a" opacity=".85" filter="url(#bl)"/>
-   <path d="M0 600V500Q35 455 65 495Q95 430 130 410Q165 450 195 500Q235 470 275 500Q325 430 365 470L400 490V600Z" fill="url(#m1)"/>
-   <path d="M0 640V545Q45 470 95 525Q125 410 170 370Q215 440 240 545Q290 505 330 560L400 540V640Z" fill="url(#m2)"/>
+   <ellipse class="glow" cx="200" cy="560" rx="200" ry="70" fill="#ffd27a" opacity=".85" filter="url(#L-bl)"/>
+   <path d="M0 600V500Q35 455 65 495Q95 430 130 410Q165 450 195 500Q235 470 275 500Q325 430 365 470L400 490V600Z" fill="url(#L-m1)"/>
+   <path d="M0 640V545Q45 470 95 525Q125 410 170 370Q215 440 240 545Q290 505 330 560L400 540V640Z" fill="url(#L-m2)"/>
    <path d="M150 400Q170 380 190 440M135 450Q160 425 175 480" fill="none" stroke="#e8c26a" stroke-width=".8" opacity=".7"/>
-   <ellipse cx="120" cy="590" rx="170" ry="22" fill="#b8fff0" opacity=".28" filter="url(#bl)"/>
-   <ellipse cx="300" cy="610" rx="150" ry="18" fill="#b8fff0" opacity=".25" filter="url(#bl)"/>
-   <rect y="630" width="400" height="170" fill="url(#wt)"/>
-   <rect x="170" y="636" width="60" height="150" fill="#ffd27a" opacity=".18" filter="url(#bl)"/>
+   <ellipse cx="120" cy="590" rx="170" ry="22" fill="#b8fff0" opacity=".28" filter="url(#L-bl)"/>
+   <ellipse cx="300" cy="610" rx="150" ry="18" fill="#b8fff0" opacity=".25" filter="url(#L-bl)"/>
+   <rect y="630" width="400" height="170" fill="url(#L-wt)"/>
+   <rect x="170" y="636" width="60" height="150" fill="#ffd27a" opacity=".18" filter="url(#L-bl)"/>
    <ellipse class="rip" cx="190" cy="700" rx="40" ry="8"/><ellipse class="rip" cx="270" cy="740" rx="50" ry="9"/><ellipse class="rip" cx="110" cy="765" rx="45" ry="8"/>
-   <path d="M0 790V545Q30 530 62 552Q82 600 96 680Q110 740 140 790Z" fill="url(#m3)"/>
+   <path d="M0 790V545Q30 530 62 552Q82 600 96 680Q110 740 140 790Z" fill="url(#L-m3)"/>
    <g transform="translate(6,500)">
     <path d="M2 44L24 26L46 44Q24 40 2 44Z" fill="#e8a63a"/><path d="M10 38L24 20L38 38Z" fill="#c9852a"/>
     <rect x="8" y="44" width="32" height="3" fill="#a8641f"/>
     <rect x="14" y="40" width="20" height="5" fill="#ffd877" class="glow"/>
    </g>
    <path d="M70 590Q74 650 72 700" stroke="#d9fff6" stroke-width="5" opacity=".75" fill="none"/>
-   <path d="M400 790V570Q372 556 340 586Q318 640 306 700Q296 750 270 790Z" fill="url(#m3)"/>
+   <path d="M400 790V570Q372 556 340 586Q318 640 306 700Q296 750 270 790Z" fill="url(#L-m3)"/>
    <g transform="translate(332,520)">
     <path d="M30 70Q22 46 34 34Q44 22 30 8" fill="none" stroke="#0a1f45" stroke-width="5" stroke-linecap="round"/>
     <ellipse cx="14" cy="30" rx="22" ry="8" fill="#12356b"/><ellipse cx="42" cy="12" rx="26" ry="8" fill="#17467f"/><ellipse cx="22" cy="2" rx="16" ry="6" fill="#0f2c5a"/>
@@ -162,203 +279,210 @@
      <button class="eye" type="button" aria-label="显示或隐藏密码" onclick="var p=document.getElementById('authPassword');p.type=p.type==='password'?'text':'password'">👁</button>
     </div>
 
-    <button class="btn" id="loginBtn" type="button" onclick="signIn()">登 录</button>
-    <p class="alt">初来乍到？<button id="registerBtn" type="button" onclick="signUp()">立即注册</button></p>
+    <button class="btn" type="button" onclick="signIn()">登 录</button>
+    <p class="alt">初来乍到？<button type="button" onclick="signUp()">立即注册</button></p>
     <p class="tip">🏮 首次注册如开启邮箱验证，请到邮箱点确认后再登录。</p>
    </div>
    <p class="foot">山河远阔 · 马到成功</p>
   </div>
 </div>
 
-<!-- App -->
-<div id="appScreen" class="hidden max-w-lg mx-auto bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden">
-  <header class="bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-4 text-white">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 id="headerWorkName" class="text-lg font-bold">我的工作</h1>
-        <p class="text-blue-100 text-xs mt-0.5">月薪 <span id="headerIncome">0</span> · 本月淨值 <span id="headerNet">0</span></p>
-      </div>
-      <button onclick="signOut()" class="bg-white/20 text-xs px-3 py-1 rounded-full">登出</button>
+<!-- ================= 内部页面 ================= -->
+<div id="appScreen" class="hidden">
+  <div class="bg">
+  <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <defs>
+    <linearGradient id="A-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071533"/><stop offset=".5" stop-color="#143a7a"/><stop offset=".75" stop-color="#2a8fa6"/><stop offset=".9" stop-color="#f4d27a"/></linearGradient>
+    <linearGradient id="A-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8fc9"/><stop offset="1" stop-color="#6fcfc0" stop-opacity=".6"/></linearGradient>
+    <linearGradient id="A-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5d9b"/><stop offset="1" stop-color="#2fb59a"/></linearGradient>
+    <linearGradient id="A-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46d6bb"/><stop offset="1" stop-color="#0b3f6e"/></linearGradient>
+    <filter id="A-bl"><feGaussianBlur stdDeviation="9"/></filter>
+    <symbol id="A-cl" viewBox="0 0 70 34"><path d="M6 28c-6-8 2-16 10-12 2-10 18-12 22-2 8-8 22 0 18 12 8 0 10 10 0 10H10c-6 0-8-4-4-8z"/><path d="M26 22c4-6 12-4 10 2M44 20c3-4 9-2 8 2" fill="none"/></symbol>
+   </defs>
+   <rect width="400" height="800" fill="url(#A-sk)"/>
+   <circle cx="330" cy="70" r="14" fill="#fff6d2"/><circle cx="330" cy="70" r="34" fill="#fff6d2" opacity=".15"/>
+   <use class="cloud" href="#A-cl" x="-10" y="150" width="110" height="54"/><use class="cloud" href="#A-cl" x="280" y="260" width="110" height="54" style="animation-delay:-6s"/>
+   <ellipse cx="200" cy="610" rx="210" ry="70" fill="#ffd27a" opacity=".8" filter="url(#A-bl)"/>
+   <path d="M0 650V560Q35 515 65 555Q95 490 130 470Q165 510 195 560Q235 530 275 560Q325 490 365 530L400 550V650Z" fill="url(#A-a)"/>
+   <path d="M0 690V605Q45 530 95 585Q125 470 170 430Q215 500 240 605Q290 565 330 620L400 600V690Z" fill="url(#A-b)"/>
+   <rect y="685" width="400" height="115" fill="url(#A-w)"/>
+   <path d="M0 800V740Q60 720 130 748V800ZM260 800V760Q330 735 400 748V800Z" fill="#06182f"/>
+  </svg>
+  </div>
+  <i class="lt a"></i><i class="lt b"></i>
+
+  <div class="app">
+   <div class="g top">
+    <div class="hd">
+      <div><h1 id="appWorkName">我的工作</h1><p id="appSub">月薪 0 · 本月淨值 0</p></div>
+      <div class="seal">奋<br>斗</div>
+      <button class="out" onclick="signOut()">登出</button>
     </div>
-  </header>
-
-  <nav class="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3 bg-slate-50/80 border-b border-slate-100">
-    <button class="tabBtn active flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white" data-tab="calendar">📅 日曆</button>
-    <button class="tabBtn flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold text-slate-600" data-tab="salary">💰 薪資</button>
-    <button class="tabBtn flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold text-slate-600" data-tab="report">📈 月報</button>
-    <button class="tabBtn flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold text-slate-600" data-tab="settings">⚙️ 設定</button>
-  </nav>
-
-  <main class="p-4 sm:p-5">
-    <section id="calendar" class="tab-section active space-y-4">
-      <div class="flex items-center justify-between">
-        <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-lg bg-slate-100">‹</button>
-        <h2 id="calendarTitle" class="text-lg font-bold"></h2>
-        <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-lg bg-slate-100">›</button>
-      </div>
-      <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400">
-        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-      </div>
-      <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
-      <div class="flex flex-wrap gap-2 text-[11px] text-slate-500">
-        <span>🟢非常好</span><span>🟩好</span><span>🟦普通</span><span>🟧有點不滿</span><span>🟥非常不滿</span><span>⬜請假/休息</span>
-      </div>
-      <div class="rounded-2xl p-4 bg-slate-50 border border-slate-200/70 space-y-2">
-        <div class="flex justify-between items-center">
-          <h3 class="text-xs font-bold text-slate-600 uppercase">本月統計</h3>
-          <span id="monthNetBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200">淨值 0</span>
-        </div>
-        <div id="colorStats" class="grid grid-cols-3 gap-2 text-center text-xs"></div>
-        <div class="grid grid-cols-3 gap-2 pt-2 border-t text-center text-xs">
-          <div><p class="text-slate-400">無薪加班</p><p id="statUnpaid" class="font-bold">0 h</p></div>
-          <div><p class="text-slate-400">有薪加班</p><p id="statPaid" class="font-bold">0 h</p></div>
-          <div><p class="text-slate-400">獎勵/壓榨</p><p id="statEvents" class="font-bold">0 / 0</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="salary" class="tab-section space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold">💰 薪資生活滿意度</h2>
-        <div><span id="salaryTotal" class="text-xl font-extrabold text-indigo-600">0</span><span class="text-xs text-slate-400">/100</span></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <div class="p-3 rounded-xl bg-slate-50"><p class="text-slate-500">月收入</p><p id="infoIncome" class="font-bold">0</p></div>
-        <div class="p-3 rounded-xl bg-slate-50"><p class="text-slate-500">可支配</p><p id="infoDisposable" class="font-bold">0</p></div>
-      </div> 
-      <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
-  <div class="flex justify-between">
-    <h3 class="text-sm font-bold">固定開銷（3～5 項）</h3>
-    <span id="fixedScoreBadge" class="text-emerald-600 font-bold">0/50</span>
-  </div>
-  <div id="fixedList" class="space-y-2"></div>
-  <div class="space-y-2">
-    <input id="newFixedName" placeholder="名稱" class="w-full min-w-0 px-3 py-2 rounded-xl text-sm border">
-    <div class="flex gap-2">
-      <input id="newFixedAmount" type="number" placeholder="金額" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-sm border">
-      <button onclick="addBudgetItem('fixed')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 text-white text-sm font-semibold">添加</button>
+    <div class="tabs" id="tabs">
+     <button data-t="cal" class="on">📅 日曆</button>
+     <button data-t="pay">💰 薪資</button>
+     <button data-t="rep">📈 月報</button>
+     <button data-t="set">⚙️ 設定</button>
     </div>
-  </div>
-</div>
+   </div>
 
-<div class="p-4 rounded-2xl bg-slate-50 space-y-2">
-  <div class="flex justify-between">
-    <h3 class="text-sm font-bold">想要需求（3～5 項）</h3>
-    <span id="wantScoreBadge" class="text-emerald-600 font-bold">0/50</span>
-  </div>
-  <div id="wantList" class="space-y-2"></div>
-  <div class="space-y-2">
-    <input id="newWantName" placeholder="名稱" class="w-full min-w-0 px-3 py-2 rounded-xl text-sm border">
-    <div class="flex gap-2">
-      <input id="newWantAmount" type="number" placeholder="金額" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-sm border">
-      <button onclick="addBudgetItem('want')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 text-white text-sm font-semibold">添加</button>
+   <!-- 日曆 -->
+   <section class="g pane on" id="cal">
+    <div class="mh"><button class="nv" onclick="changeMonth(-1)">‹</button><span id="ym"></span><button class="nv" onclick="changeMonth(1)">›</button></div>
+    <div class="cal" id="grid"></div>
+    <div class="lg" id="lg"></div>
+    <div class="box"><h3>本月統計<span class="chip" id="net1"></span></h3><div class="six" id="six1"></div></div>
+   </section>
+
+   <!-- 薪資 -->
+   <section class="g pane" id="pay">
+    <h2>💰 薪資生活滿意度<b id="score">0<small>/100</small></b></h2>
+    <div class="two" style="margin-top:0">
+      <div class="box"><div class="lb">月收入</div><div class="v" id="inc">0</div></div>
+      <div class="box"><div class="lb">可支配</div><div class="v" id="free">0</div></div>
     </div>
-  </div>
-</div>
-          <input id="newWantName" placeholder="名稱" class="flex-1 px-3 py-2 rounded-xl text-sm border">
-          <input id="newWantAmount" type="number" placeholder="金額" class="w-24 px-3 py-2 rounded-xl text-sm border">
-          <button onclick="addBudgetItem('want')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-sm">添加</button>
-        </div>
+    <div class="box">
+      <h3>固定開銷（3～5 項）<span class="chip" id="fs">0/50</span></h3>
+      <div id="fixed"></div>
+      <div class="add">
+        <input id="fn" placeholder="名稱">
+        <input id="fa" type="number" inputmode="decimal" placeholder="金額">
+        <button class="btn jade" data-add="fixed">添加</button>
       </div>
-    </section>
+    </div>
+    <div class="box">
+      <h3>想要需求（3～5 項）<span class="chip" id="ws">0/50</span></h3>
+      <div id="want"></div>
+      <div class="add">
+        <input id="wn" placeholder="名稱">
+        <input id="wa" type="number" inputmode="decimal" placeholder="金額">
+        <button class="btn jade" data-add="want">添加</button>
+      </div>
+    </div>
+   </section>
 
-    <section id="report" class="tab-section space-y-4">
-      <h2 class="text-lg font-bold">📈 本月報告</h2>
-      <div id="reportContent" class="space-y-3"></div>
-    </section>
+   <!-- 月報 -->
+   <section class="g pane" id="rep">
+    <h2>📈 本月報告</h2>
+    <div class="box" style="margin-top:0"><div class="lb">薪資滿意度</div><div class="big" id="big">0<small>/100</small></div><div class="lb" style="margin-top:8px" id="bd"></div></div>
+    <div class="two">
+      <div class="box"><div class="lb">本月淨值</div><div class="v neg" id="net2">0</div></div>
+      <div class="box"><div class="lb">無薪/有薪</div><div class="v" id="otStat">0h / 0h</div></div>
+    </div>
+    <div class="box"><h3>六色天數</h3><div class="six" id="six2"></div></div>
+    <div class="box rw" id="eventsRep"></div>
+   </section>
 
-    <section id="settings" class="tab-section space-y-4">
-      <h2 class="text-lg font-bold">⚙️ 設定</h2>
-      <input id="setWorkName" placeholder="工作名稱" class="w-full px-3 py-2 rounded-xl border text-sm">
-      <input id="setIncome" type="number" placeholder="月收入" class="w-full px-3 py-2 rounded-xl border text-sm">
-      <input id="setSavings" type="number" placeholder="目前存款" class="w-full px-3 py-2 rounded-xl border text-sm">
-      <select id="setBackfill" class="w-full px-3 py-2 rounded-xl border text-sm">
-        <option value="7">補簽 7 天</option><option value="30">補簽 30 天</option>
+   <!-- 設定 -->
+   <section class="g pane" id="set">
+    <h2>⚙️ 設定</h2>
+    <div class="set">
+      <input id="nm" placeholder="工作名稱">
+      <input id="sal" type="number" inputmode="decimal" placeholder="月收入">
+      <input id="sav" type="number" inputmode="decimal" placeholder="目前存款">
+      <select id="bk">
+        <option value="7">補簽 7 天</option>
+        <option value="30">補簽 30 天</option>
       </select>
-      <button onclick="saveSettings()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">儲存設定</button>
-      <button onclick="exportJSON()" class="w-full py-2.5 rounded-xl bg-slate-100 text-sm">匯出 JSON</button>
-      <button onclick="deleteAccountData()" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 text-sm">刪除我的所有資料</button>
-    </section>
-  </main>
-</div>
-
-<!-- Day Modal -->
-<div id="dayModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto space-y-3">
-    <div class="flex justify-between items-center">
-      <h3 id="modalDate" class="font-bold"></h3>
-      <button onclick="closeDayModal()" class="text-slate-400 text-xl">×</button>
+      <button class="btn" id="saveBtn" onclick="saveSettings()">儲存設定</button>
+      <button class="ghost" onclick="exportJSON()">匯出 JSON</button>
+      <button class="danger" onclick="deleteAccountData()">刪除我的所有資料</button>
     </div>
-    <div class="grid grid-cols-3 gap-2">
-      <button data-status="work" class="statusBtn px-2 py-2 rounded-xl text-xs border">上班</button>
-      <button data-status="leave" class="statusBtn px-2 py-2 rounded-xl text-xs border">請假</button>
-      <button data-status="rest" class="statusBtn px-2 py-2 rounded-xl text-xs border">休息</button>
-    </div>
-    <div id="overtimeBlock" class="space-y-2">
-      <div class="grid grid-cols-3 gap-2">
-        <button data-ot="none" class="otBtn px-2 py-2 rounded-xl text-xs border">無加班</button>
-        <button data-ot="paid" class="otBtn px-2 py-2 rounded-xl text-xs border">有薪</button>
-        <button data-ot="unpaid" class="otBtn px-2 py-2 rounded-xl text-xs border">無薪</button>
-      </div>
-      <input id="otHours" type="number" min="0" step="0.5" placeholder="加班時數" class="w-full px-3 py-2 rounded-xl border text-sm">
-    </div>
-    <div>
-      <label class="text-xs font-semibold text-emerald-700">獎勵事件</label>
-      <div class="flex gap-1 mt-1">
-        <select id="rewardTag" class="flex-1 px-2 py-2 rounded-xl border text-xs"></select>
-        <select id="rewardLevel" class="px-2 py-2 rounded-xl border text-xs"><option value="1">小+1</option><option value="2">中+2</option><option value="3">大+3</option></select>
-        <button onclick="addEvent('reward')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs">＋</button>
-      </div>
-      <div id="rewardList" class="space-y-1 mt-1"></div>
-    </div>
-    <div>
-      <label class="text-xs font-semibold text-rose-700">壓榨事件</label>
-      <div class="flex gap-1 mt-1">
-        <select id="pressureTag" class="flex-1 px-2 py-2 rounded-xl border text-xs"></select>
-        <select id="pressureLevel" class="px-2 py-2 rounded-xl border text-xs"><option value="1">輕-1</option><option value="2">中-2</option><option value="3">重-3</option></select>
-        <button onclick="addEvent('pressure')" class="px-3 py-2 rounded-xl bg-rose-500 text-white text-xs">＋</button>
-      </div>
-      <div id="pressureList" class="space-y-1 mt-1"></div>
-    </div>
-    <textarea id="modalNote" rows="2" placeholder="備註" class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
-    <div id="modalNetPreview" class="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5">淨值：—</div>
-    <div class="flex gap-2">
-      <button onclick="saveDayModal()" class="flex-1 py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">儲存</button>
-      <button onclick="deleteDayRecord()" class="px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-semibold text-sm">刪除</button>
-    </div>
+   </section>
+   <p class="foot">山河远阔 · 马到成功</p>
   </div>
-</div>
 
-<!-- Onboarding Modal -->
-<div id="onboardingModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
-    <h3 class="text-lg font-bold">欢迎使用，先做基础设置</h3>
-    <p class="text-xs text-slate-500">填写后，系统才能计算你的薪资生活满意度。</p>
-    <div>
-      <label class="text-xs font-semibold text-slate-600">工作名称</label>
-      <input id="obWorkName" class="w-full px-3 py-2 rounded-xl border text-sm" placeholder="例如：小牛马">
+  <!-- 打卡弹窗 -->
+  <div id="dayModal" class="modal hidden">
+   <div class="modal-card g">
+    <div class="modal-head">
+      <h3 id="modalDate"></h3>
+      <button class="close-x" onclick="closeDayModal()">×</button>
     </div>
-    <div>
-      <label class="text-xs font-semibold text-slate-600">税后平均月收入</label>
-      <input id="obIncome" type="number" class="w-full px-3 py-2 rounded-xl border text-sm" placeholder="例如：3000">
+
+    <label class="sec-label">上班狀態</label>
+    <div class="seg">
+      <button type="button" class="seg-btn stBtn" data-status="work">上班</button>
+      <button type="button" class="seg-btn stBtn" data-status="leave">請假</button>
+      <button type="button" class="seg-btn stBtn" data-status="rest">休息</button>
     </div>
-    <button onclick="saveOnboarding()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold text-sm">保存并去添加开销</button>
+
+    <div id="overtimeBlock">
+      <label class="sec-label">加班</label>
+      <div class="seg">
+        <button type="button" class="seg-btn otBtn" data-ot="none">無</button>
+        <button type="button" class="seg-btn otBtn" data-ot="paid">有薪</button>
+        <button type="button" class="seg-btn otBtn" data-ot="unpaid">無薪</button>
+      </div>
+      <input id="otHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="加班時數（小時）" oninput="updatePreview()">
+      <div class="lb" style="margin-top:6px;font-size:12px">無薪每小時 -1（單日封頂 -3）；有薪每小時 -0.5（封頂 -1.5）。</div>
+    </div>
+
+    <div id="eventBlock">
+      <label class="sec-label" style="color:var(--jade)">獎勵事件（+）</label>
+      <div class="mini-row">
+        <select id="rewardTag"></select>
+        <select id="rewardLevel" style="max-width:96px">
+          <option value="1">小 +1</option>
+          <option value="2">中 +2</option>
+          <option value="3">大 +3</option>
+        </select>
+        <button type="button" style="background:linear-gradient(135deg,#8ff3d6,#2fb59a);color:#04302a" onclick="addEvent('reward')">＋</button>
+      </div>
+      <div id="rewardList"></div>
+
+      <label class="sec-label" style="color:#ff9aa0">壓榨事件（−）</label>
+      <div class="mini-row">
+        <select id="pressureTag"></select>
+        <select id="pressureLevel" style="max-width:96px">
+          <option value="1">輕 -1</option>
+          <option value="2">中 -2</option>
+          <option value="3">重 -3</option>
+        </select>
+        <button type="button" style="background:linear-gradient(135deg,#ffb3b8,#e5484d);color:#2a0404" onclick="addEvent('pressure')">＋</button>
+      </div>
+      <div id="pressureList"></div>
+    </div>
+
+    <label class="sec-label">備註</label>
+    <textarea id="modalNote" rows="2" placeholder="記錄今日發生的事..."></textarea>
+
+    <div id="modalNetPreview" class="preview">淨值：—</div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn jade" onclick="saveDayModal()">儲存</button>
+      <button type="button" class="danger" onclick="deleteDayRecord()">刪除</button>
+    </div>
+   </div>
   </div>
-</div>
 
-<!-- Monthly Salary Confirm Modal -->
-<div id="salaryConfirmModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
-    <h3 class="text-lg font-bold">本月薪资有变化吗？</h3>
-    <p class="text-xs text-slate-500">上个月月收入：<span id="prevIncomeText"></span></p>
-    <div>
-      <label class="text-xs font-semibold text-slate-600">本月月收入</label>
-      <input id="newIncomeInput" type="number" class="w-full px-3 py-2 rounded-xl border text-sm">
+  <!-- 初次引導 -->
+  <div id="onboardingModal" class="modal hidden">
+   <div class="modal-card g">
+    <div class="modal-head"><h3>欢迎使用，先做基础设置</h3></div>
+    <p class="lb" style="margin-bottom:12px">填写后，系统才能计算你的薪资生活满意度。</p>
+    <label class="sec-label">工作名称</label>
+    <input id="obWorkName" placeholder="例如：小牛马">
+    <label class="sec-label">税后平均月收入</label>
+    <input id="obIncome" type="number" inputmode="decimal" placeholder="例如：3000">
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="saveOnboarding()">保存并去添加开销</button>
     </div>
-    <div class="flex gap-2">
-      <button onclick="confirmSalaryKeep()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-sm">沿用上个月</button>
-      <button onclick="confirmSalaryUpdate()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">更新薪资</button>
+   </div>
+  </div>
+
+  <!-- 每月薪資確認 -->
+  <div id="salaryConfirmModal" class="modal hidden">
+   <div class="modal-card g">
+    <div class="modal-head"><h3>本月薪资有变化吗？</h3></div>
+    <p class="lb" style="margin-bottom:12px">上个月月收入：<b id="prevIncomeText" style="color:var(--gold)"></b></p>
+    <label class="sec-label">本月月收入</label>
+    <input id="newIncomeInput" type="number" inputmode="decimal">
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" style="flex:1" onclick="confirmSalaryKeep()">沿用</button>
+      <button type="button" class="btn" style="flex:1" onclick="confirmSalaryUpdate()">更新</button>
     </div>
+   </div>
   </div>
 </div>
 
@@ -370,162 +494,198 @@ const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const REWARD_TAGS = ['奶茶/餐補','公開表揚','小額獎金','大額獎金','調休/彈性','學習機會','其他'];
 const PRESSURE_TAGS = ['臨時加急','甩鍋','職責外任務','無薪加班','週末消息','克扣福利','PUA/辱罵','其他'];
-const LEVEL_NAME = { excellent:'非常好', good:'好', normal:'普通', unhappy:'有點不滿', very_unhappy:'非常不滿', leave:'請假/休息' };
-const LEVEL_COLOR = { excellent:'#2E7D32', good:'#81C784', normal:'#26A69A', unhappy:'#FB8C00', very_unhappy:'#E53935', leave:'#BDBDBD' };
+const MOOD = [
+  { key:'excellent', name:'非常好', cls:'m1' },
+  { key:'good', name:'好', cls:'m2' },
+  { key:'normal', name:'普通', cls:'m3' },
+  { key:'unhappy', name:'有點不滿', cls:'m4' },
+  { key:'very_unhappy', name:'非常不滿', cls:'m5' },
+  { key:'leave', name:'請假/休息', cls:'m6' }
+];
+const LEVEL_NAMES = { excellent:'非常好', good:'好', normal:'普通', unhappy:'有點不滿', very_unhappy:'非常不滿', leave:'請假/休息' };
+const LEVEL_CLASS = { excellent:'m1', good:'m2', normal:'m3', unhappy:'m4', very_unhappy:'m5', leave:'m6' };
+const LEVEL_INDEX = { excellent:0, good:1, normal:2, unhappy:3, very_unhappy:4, leave:5 };
 
 let user = null;
 let state = { settings:{}, budget:{ fixed:[], want:[] }, records:{} };
 let currentYear = new Date().getFullYear();
 let currentMonth = new Date().getMonth();
-let modalDateStr = null, modalStatus='work', modalOT='none', modalRewards=[], modalPressures=[];
+let modalDateStr = null, modalStatus='work', modalOT='none';
+let modalRewards = [], modalPressures = [];
+let bootChecked = false;
 
+/* ===== 工具 ===== */
 function esc(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function round1(n){ return Math.round(n*10)/10; }
+function fmt(n){ if(n===null||n===undefined) return ''; return (n>0?'+':'')+round1(n); }
 function dateKey(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
 function todayStr(){ const d=new Date(); return dateKey(d.getFullYear(), d.getMonth(), d.getDate()); }
+function currentYM(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+
 function showToast(msg, type='success'){
-  const c=document.getElementById('toastContainer'); const t=document.createElement('div');
-  t.className=`${type==='success'?'bg-slate-900':'bg-rose-600'} text-white px-4 py-3 rounded-xl shadow-lg text-sm opacity-0 transition-all`;
-  t.textContent=msg; c.appendChild(t); requestAnimationFrame(()=>t.classList.remove('opacity-0'));
-  setTimeout(()=>{t.classList.add('opacity-0');setTimeout(()=>t.remove(),300)},2400);
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type==='error' ? ' error' : '');
+  t.textContent = msg;
+  c.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(), 320); }, 2400);
 }
 
+/* ===== 登入/註冊 ===== */
 async function signUp(){
-  const email=document.getElementById('authEmail').value.trim();
-  const password=document.getElementById('authPassword').value;
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  if(!email || !password) return showToast('請輸入郵箱和密碼','error');
   const { error } = await db.auth.signUp({ email, password });
   if(error) return showToast(error.message,'error');
   showToast('註冊成功，請登入或查收郵箱');
 }
 async function signIn(){
-  const email=document.getElementById('authEmail').value.trim();
-  const password=document.getElementById('authPassword').value;
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  if(!email || !password) return showToast('請輸入郵箱和密碼','error');
   const { error } = await db.auth.signInWithPassword({ email, password });
   if(error) return showToast(error.message,'error');
   showToast('登入成功');
 }
-async function signOut(){ await db.auth.signOut(); location.reload(); }
+async function signOut(){
+  await db.auth.signOut();
+  location.reload();
+}
 
 db.auth.onAuthStateChange(async (_event, session)=>{
   user = session?.user || null;
+  const authEl = document.getElementById('authScreen');
+  const appEl = document.getElementById('appScreen');
   if(user){
-    document.getElementById('authScreen').classList.add('hidden');
-    document.getElementById('appScreen').classList.remove('hidden');
+    authEl.classList.add('hidden');
+    appEl.classList.remove('hidden');
     await loadAll();
-await checkOnboardingAndMonthly();
+    if(!bootChecked){
+      bootChecked = true;
+      await checkOnboardingAndMonthly();
+    }
   } else {
-    document.getElementById('authScreen').classList.remove('hidden');
-    document.getElementById('appScreen').classList.add('hidden');
+    bootChecked = false;
+    authEl.classList.remove('hidden');
+    appEl.classList.add('hidden');
   }
 });
 
+/* ===== 載入資料 ===== */
 async function loadAll(){
   const { data: s } = await db.from('user_settings').select('*').eq('user_id', user.id).maybeSingle();
-  if(s) state.settings = s; else {
-    await db.from('user_settings').insert({ user_id:user.id, work_name:'我的工作', monthly_income:0, savings_initial:0, backfill_days:7, track_buffer:true });
-    state.settings = { work_name:'我的工作', monthly_income:0, savings_initial:0, backfill_days:7 };
+  if(s){
+    state.settings = s;
+  } else {
+    const def = { user_id:user.id, work_name:'我的工作', monthly_income:0, savings_initial:0, backfill_days:7, track_buffer:true };
+    await db.from('user_settings').insert(def);
+    state.settings = Object.assign({ last_salary_confirm_month:null }, def);
   }
-  const { data: b } = await db.from('budget_items').select('*').eq('user_id', user.id).order('sort_order');
+
+  const { data: b } = await db.from('budget_items').select('*').eq('user_id', user.id).order('id', { ascending:true });
   state.budget.fixed = (b||[]).filter(x=>x.type==='fixed');
   state.budget.want = (b||[]).filter(x=>x.type==='want');
 
   const { data: recs } = await db.from('daily_records').select('*').eq('user_id', user.id);
   state.records = {};
-  (recs||[]).forEach(r=>{
-    state.records[r.date] = { ...r, rewards:[], pressures:[] };
-  });
+  (recs||[]).forEach(r=>{ state.records[r.date] = Object.assign({}, r, { rewards:[], pressures:[] }); });
+
+  const byId = {};
+  Object.values(state.records).forEach(r=>{ byId[r.id] = r; });
+
   const { data: evs } = await db.from('daily_events').select('*').eq('user_id', user.id);
   (evs||[]).forEach(e=>{
-    const rec = Object.values(state.records).find(r=>r.id===e.daily_record_id);
-    if(rec){ if(e.event_type==='reward') rec.rewards.push(e); else rec.pressures.push(e); }
+    const rec = byId[e.daily_record_id];
+    if(rec){
+      if(e.event_type==='reward') rec.rewards.push(e);
+      else rec.pressures.push(e);
+    }
   });
-  renderCalendar(); renderSalary(); renderReport(); fillSettings()
-}
-  async function checkOnboardingAndMonthly() {
-  const income = +state.settings.monthly_income || 0;
-  const hasFixed = state.budget.fixed.length > 0;
 
-  // 只有月收入还没填时才弹初次引导
-  if (income <= 0) {
+  renderAll();
+}
+
+function renderAll(){
+  renderHeader();
+  renderCalendar();
+  renderSalary();
+  renderReport();
+  fillSettings();
+}
+
+/* ===== 初次引導 + 每月薪資確認 ===== */
+async function checkOnboardingAndMonthly(){
+  const income = +state.settings.monthly_income || 0;
+  if(income <= 0){
     showOnboardingModal();
     return;
   }
-
-  // 如果月收入有了、但固定开销为空，不重复弹初次引导，只提示去薪资页
-  if (!hasFixed) {
+  if(state.budget.fixed.length === 0){
+    // 已填收入但還沒加固定開銷：不重複彈初次引導
     return;
   }
-
-  const now = new Date();
-  const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  const confirmed = state.settings.last_salary_confirm_month;
-
-  if (confirmed !== ym) {
+  const ym = currentYM();
+  if(state.settings.last_salary_confirm_month !== ym){
     showSalaryConfirmModal(ym);
   }
 }
 
-function showOnboardingModal() {
+function showOnboardingModal(){
   document.getElementById('obWorkName').value = state.settings.work_name || '';
   document.getElementById('obIncome').value = state.settings.monthly_income || '';
-  const m = document.getElementById('onboardingModal');
-  m.classList.remove('hidden'); m.classList.add('flex');
+  document.getElementById('onboardingModal').classList.remove('hidden');
 }
-async function saveOnboarding() {
+
+async function saveOnboarding(){
   const workName = document.getElementById('obWorkName').value.trim() || '我的工作';
   const income = +document.getElementById('obIncome').value || 0;
-  if (income <= 0) return showToast('请输入月收入', 'error');
+  if(income <= 0) return showToast('請輸入月收入','error');
 
-  await db.from('user_settings').update({
+  const ym = currentYM();
+  const { error } = await db.from('user_settings').update({
     work_name: workName,
-    monthly_income: income
+    monthly_income: income,
+    last_salary_confirm_month: ym
   }).eq('user_id', user.id);
+  if(error) return showToast(error.message,'error');
 
-  // 先关弹窗，再刷新数据
-  const m = document.getElementById('onboardingModal');
-  m.classList.add('hidden');
-  m.classList.remove('flex');
-
-  // 保存后不要触发弹窗检查，直接刷新页面数据
-renderCalendar();
-renderSalary();
-renderReport();
-fillSettings();
-
-  // 跳到薪资页，让用户加固定开销/想要需求
-  document.querySelector('.tabBtn[data-tab="salary"]').click();
-  showToast('请添加固定开销和想要需求');
+  document.getElementById('onboardingModal').classList.add('hidden');
+  await loadAll();
+  switchTab('pay');
+  showToast('請添加固定開銷和想要需求');
 }
-function showSalaryConfirmModal(ym) {
+
+function showSalaryConfirmModal(ym){
   document.getElementById('prevIncomeText').textContent = state.settings.monthly_income || 0;
   document.getElementById('newIncomeInput').value = state.settings.monthly_income || 0;
   const m = document.getElementById('salaryConfirmModal');
-  m.classList.remove('hidden'); m.classList.add('flex');
   m.dataset.ym = ym;
+  m.classList.remove('hidden');
 }
 
-async function confirmSalaryKeep() {
+async function confirmSalaryKeep(){
   const ym = document.getElementById('salaryConfirmModal').dataset.ym;
   await db.from('user_settings').update({ last_salary_confirm_month: ym }).eq('user_id', user.id);
   document.getElementById('salaryConfirmModal').classList.add('hidden');
   await loadAll();
 }
 
-async function confirmSalaryUpdate() {
+async function confirmSalaryUpdate(){
   const ym = document.getElementById('salaryConfirmModal').dataset.ym;
   const newIncome = +document.getElementById('newIncomeInput').value || 0;
-  if (newIncome <= 0) return showToast('请输入月收入', 'error');
-
+  if(newIncome <= 0) return showToast('請輸入月收入','error');
   await db.from('user_settings').update({
     monthly_income: newIncome,
     last_salary_confirm_month: ym
   }).eq('user_id', user.id);
-
   document.getElementById('salaryConfirmModal').classList.add('hidden');
   await loadAll();
-  showToast('薪资已更新');
+  showToast('薪資已更新');
 }
 
+/* ===== 計分 ===== */
 function calcSalary(){
   const income = +state.settings.monthly_income || 0;
   const fixedTotal = state.budget.fixed.reduce((s,i)=>s+(+i.amount||0),0);
@@ -533,297 +693,475 @@ function calcSalary(){
   const fixedScore = fixedTotal>0 ? Math.min(1, income/fixedTotal)*50 : 0;
   const disposable = income - fixedTotal;
   const wantScore = wantTotal>0 ? Math.min(1, Math.max(0,disposable)/wantTotal)*50 : 0;
-  return { income, fixedTotal, wantTotal, disposable, fixedScore:round1(fixedScore), wantScore:round1(wantScore), total:round1(fixedScore+wantScore) };
+  return {
+    income, fixedTotal, wantTotal, disposable,
+    fixedScore: round1(fixedScore),
+    wantScore: round1(wantScore),
+    total: round1(fixedScore + wantScore)
+  };
 }
+
 function calcDayNet(rec){
   if(!rec) return null;
-  if(rec.work_status==='leave'||rec.work_status==='rest'){
-    let n=0; (rec.rewards||[]).forEach(r=>n+=+r.score); (rec.pressures||[]).forEach(p=>n+=+p.score); return round1(n);
-  }
-  let net=-1;
-  if(rec.overtime_type==='unpaid') net -= Math.min(3, +rec.overtime_hours||0)*1;
-  else if(rec.overtime_type==='paid') net -= Math.min(1.5, (+rec.overtime_hours||0)*0.5);
-  (rec.rewards||[]).forEach(r=>net+=+r.score);
-  (rec.pressures||[]).forEach(p=>net+=+p.score);
+  if(rec.work_status==='leave' || rec.work_status==='rest') return 0;
+  let net = -1;
+  if(rec.overtime_type==='unpaid') net -= Math.min(3, +rec.overtime_hours||0) * 1;
+  else if(rec.overtime_type==='paid') net -= Math.min(1.5, (+rec.overtime_hours||0) * 0.5);
+  (rec.rewards||[]).forEach(r=>net += +r.score||0);
+  (rec.pressures||[]).forEach(p=>net += +p.score||0);
   return round1(net);
 }
+
 function getLevel(rec){
   if(!rec) return null;
-  if(rec.work_status==='leave'||rec.work_status==='rest') return 'leave';
+  if(rec.work_status==='leave' || rec.work_status==='rest') return 'leave';
   const net = calcDayNet(rec);
-  if(net>=2) return 'excellent';
-  if(net>=0.5) return 'good';
-  if(net>=-1) return 'normal';
-  if(net>=-3) return 'unhappy';
+  if(net >= 2) return 'excellent';
+  if(net >= 0.5) return 'good';
+  if(net >= -1) return 'normal';
+  if(net >= -3) return 'unhappy';
   return 'very_unhappy';
 }
 
-function changeMonth(d){ currentMonth+=d; if(currentMonth<0){currentMonth=11;currentYear--;} if(currentMonth>11){currentMonth=0;currentYear++;} renderCalendar(); }
+/* ===== 月份統計 ===== */
+function getMonthStats(){
+  const prefix = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
+  const counts = [0,0,0,0,0,0];
+  let net = 0, unpaidH = 0, paidH = 0, rc = 0, pc = 0;
+  const rTags = {}, pTags = {};
+  Object.keys(state.records).forEach(key=>{
+    if(!key.startsWith(prefix)) return;
+    const rec = state.records[key];
+    const lv = getLevel(rec);
+    counts[LEVEL_INDEX[lv]]++;
+    net += calcDayNet(rec);
+    if(rec.overtime_type==='unpaid') unpaidH += (+rec.overtime_hours||0);
+    if(rec.overtime_type==='paid') paidH += (+rec.overtime_hours||0);
+    (rec.rewards||[]).forEach(r=>{ rc++; rTags[r.tag]=(rTags[r.tag]||0)+1; });
+    (rec.pressures||[]).forEach(p=>{ pc++; pTags[p.tag]=(pTags[p.tag]||0)+1; });
+  });
+  return { counts, net: round1(net), unpaidH, paidH, rc, pc, rTags, pTags };
+}
+
+function topTags(obj){
+  return Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(k)}×${v}`).join('、') || '—';
+}
+
+/* ===== 渲染 ===== */
+function renderHeader(){
+  document.getElementById('appWorkName').textContent = state.settings.work_name || '我的工作';
+  const stats = getMonthStats();
+  document.getElementById('appSub').textContent = `月薪 ${state.settings.monthly_income||0} · 本月淨值 ${fmt(stats.net)}`;
+}
+
+function renderSix(el, counts){
+  el.innerHTML = MOOD.map((m,i)=>`<div class="${m.cls}">${m.name}<b>${counts[i]}</b></div>`).join('');
+}
 
 function renderCalendar(){
-  document.getElementById('calendarTitle').textContent = `${currentYear}年${currentMonth+1}月`;
-  document.getElementById('headerWorkName').textContent = state.settings.work_name || '我的工作';
-  document.getElementById('headerIncome').textContent = state.settings.monthly_income || 0;
-
-  const grid = document.getElementById('calendarGrid'); grid.innerHTML='';
-  const firstDay = new Date(currentYear,currentMonth,1).getDay();
-  const days = new Date(currentYear,currentMonth+1,0).getDate();
+  renderHeader();
+  document.getElementById('ym').textContent = `${currentYear}年${currentMonth+1}月`;
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
   const today = todayStr();
 
-  for(let i=0;i<firstDay;i++){ const b=document.createElement('div'); b.className='aspect-square'; grid.appendChild(b); }
-  for(let d=1; d<=days; d++){
-    const key = dateKey(currentYear,currentMonth,d);
+  let h = ['日','一','二','三','四','五','六'].map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<firstDay;i++) h += '<div></div>';
+
+  for(let d=1; d<=daysInMonth; d++){
+    const key = dateKey(currentYear, currentMonth, d);
     const rec = state.records[key];
     const lv = rec ? getLevel(rec) : null;
-    const btn = document.createElement('button');
-    btn.className='aspect-square rounded-lg flex flex-col items-center justify-center text-xs font-semibold border border-slate-100';
-    if(lv){ btn.style.background=LEVEL_COLOR[lv]; btn.style.color='#fff'; }
-    else btn.classList.add('bg-slate-50','text-slate-600');
-    if(key===today) btn.classList.add('ring-2','ring-blue-500');
     const net = rec ? calcDayNet(rec) : null;
-    btn.innerHTML = `<span>${d}</span>${rec?`<span class="text-[9px]">${net>=0?'+':''}${net}</span>`:''}`;
-    btn.onclick = ()=>openDayModal(key);
-    grid.appendChild(btn);
+    let cls = 'd';
+    if(lv) cls += ' ' + LEVEL_CLASS[lv];
+    if(key === today) cls += ' today';
+    h += `<div class="${cls}" data-key="${key}">${d}${rec?`<small>${fmt(net)}</small>`:''}</div>`;
   }
-  renderStats();
-}
+  document.getElementById('grid').innerHTML = h;
 
-function renderStats(){
-  const counts={excellent:0,good:0,normal:0,unhappy:0,very_unhappy:0,leave:0};
-  let monthNet=0, unpaidH=0, paidH=0, rc=0, pc=0;
-  for(let d=1;d<=31;d++){
-    const key=dateKey(currentYear,currentMonth,d); const rec=state.records[key]; if(!rec) continue;
-    counts[getLevel(rec)]++; monthNet+=calcDayNet(rec);
-    if(rec.overtime_type==='unpaid') unpaidH+=(+rec.overtime_hours||0);
-    if(rec.overtime_type==='paid') paidH+=(+rec.overtime_hours||0);
-    rc+=(rec.rewards||[]).length; pc+=(rec.pressures||[]).length;
-  }
-  monthNet=round1(monthNet);
-  document.getElementById('monthNetBadge').textContent=`淨值 ${monthNet>=0?'+':''}${monthNet}`;
-  document.getElementById('headerNet').textContent = monthNet>=0?`+${monthNet}`:monthNet;
-  const cs=document.getElementById('colorStats'); cs.innerHTML='';
-  Object.keys(counts).forEach(lv=>{
-    const div=document.createElement('div'); div.className='rounded-xl p-2';
-    div.style.background=LEVEL_COLOR[lv]+'22';
-    div.innerHTML=`<p class="text-[10px] text-slate-500">${LEVEL_NAME[lv]}</p><p class="font-bold">${counts[lv]}</p>`;
-    cs.appendChild(div);
-  });
-  document.getElementById('statUnpaid').textContent=unpaidH+' h';
-  document.getElementById('statPaid').textContent=paidH+' h';
-  document.getElementById('statEvents').textContent=`${rc} / ${pc}`;
-}
+  document.getElementById('lg').innerHTML = MOOD.map(m=>`<span><i style="background:var(--${m.cls})"></i>${m.name}</span>`).join('');
 
-function openDayModal(key){
-  const today=todayStr();
-  if(key>today){ showToast('不能記錄未來日期','error'); return; }
-  const diff=Math.floor((new Date(today)-new Date(key))/86400000);
-  if(diff>(+state.settings.backfill_days||7)){ showToast(`只能補簽最近 ${state.settings.backfill_days||7} 天`,'error'); return; }
-
-  modalDateStr=key; const rec=state.records[key];
-  modalStatus=rec?.work_status||'work'; modalOT=rec?.overtime_type||'none';
-  modalRewards=rec?.rewards?JSON.parse(JSON.stringify(rec.rewards)):[];
-  modalPressures=rec?.pressures?JSON.parse(JSON.stringify(rec.pressures)):[];
-  document.getElementById('modalDate').textContent=key+(key===today?'（今天）':'（補簽）');
-  document.getElementById('otHours').value=rec?.overtime_hours||'';
-  document.getElementById('modalNote').value=rec?.note||'';
-  document.getElementById('rewardTag').innerHTML=REWARD_TAGS.map(t=>`<option>${esc(t)}</option>`).join('');
-  document.getElementById('pressureTag').innerHTML=PRESSURE_TAGS.map(t=>`<option>${esc(t)}</option>`).join('');
-  syncStatusUI(); syncOTUI(); renderEventLists(); updatePreview();
-  const m=document.getElementById('dayModal'); m.classList.remove('hidden'); m.classList.add('flex');
-}
-function closeDayModal(){ const m=document.getElementById('dayModal'); m.classList.add('hidden'); m.classList.remove('flex'); modalDateStr=null; }
-function syncStatusUI(){
-  document.querySelectorAll('.statusBtn').forEach(b=>{
-    const a=b.dataset.status===modalStatus;
-    b.className=`statusBtn px-2 py-2 rounded-xl text-xs font-semibold border ${a?'bg-blue-600 text-white border-blue-600':'bg-white text-slate-600 border-slate-200'}`;
-  });
-  document.getElementById('overtimeBlock').style.display = modalStatus==='work'?'block':'none';
-}
-function syncOTUI(){
-  document.querySelectorAll('.otBtn').forEach(b=>{
-    const a=b.dataset.ot===modalOT;
-    b.className=`otBtn px-2 py-2 rounded-xl text-xs font-semibold border ${a?'bg-blue-600 text-white border-blue-600':'bg-white text-slate-600 border-slate-200'}`;
-  });
-}
-document.querySelectorAll('.statusBtn').forEach(b=>b.onclick=()=>{modalStatus=b.dataset.status;syncStatusUI();updatePreview();});
-document.querySelectorAll('.otBtn').forEach(b=>b.onclick=()=>{modalOT=b.dataset.ot;syncOTUI();updatePreview();});
-
-function addEvent(type){
-  const tag=document.getElementById(type==='reward'?'rewardTag':'pressureTag').value;
-  const lvl=parseInt(document.getElementById(type==='reward'?'rewardLevel':'pressureLevel').value);
-  const score=type==='reward'?lvl:-lvl;
-  const item={tag,level:lvl,score};
-  if(type==='reward') modalRewards.push(item); else modalPressures.push(item);
-  renderEventLists(); updatePreview();
-}
-function removeEvent(type,idx){ if(type==='reward') modalRewards.splice(idx,1); else modalPressures.splice(idx,1); renderEventLists(); updatePreview(); }
-function renderEventLists(){
-  document.getElementById('rewardList').innerHTML=modalRewards.map((r,i)=>`<div class="flex justify-between items-center text-xs bg-emerald-50 rounded-lg px-2 py-1.5"><span>${esc(r.tag)} <b class="text-emerald-700">+${r.score}</b></span><button onclick="removeEvent('reward',${i})" class="text-rose-500">×</button></div>`).join('');
-  document.getElementById('pressureList').innerHTML=modalPressures.map((p,i)=>`<div class="flex justify-between items-center text-xs bg-rose-50 rounded-lg px-2 py-1.5"><span>${esc(p.tag)} <b class="text-rose-700">${p.score}</b></span><button onclick="removeEvent('pressure',${i})" class="text-rose-500">×</button></div>`).join('');
-}
-function updatePreview(){
-  const temp={work_status:modalStatus,overtime_type:modalOT,overtime_hours:+document.getElementById('otHours').value||0,rewards:modalRewards,pressures:modalPressures};
-  const net=calcDayNet(temp); const lv=getLevel(temp);
-  document.getElementById('modalNetPreview').innerHTML=`淨值：<b>${net>=0?'+':''}${net}</b> · 檔位：<span style="color:${LEVEL_COLOR[lv]}" class="font-bold">${LEVEL_NAME[lv]}</span>`;
-}
-document.getElementById('otHours').addEventListener('input',updatePreview);
-
-async function saveDayModal(){
-  if(!modalDateStr) return;
-  const reward_total=modalRewards.reduce((s,r)=>s+ +r.score,0);
-  const pressure_total=modalPressures.reduce((s,p)=>s+ +p.score,0);
-  const recObj={
-    user_id:user.id, date:modalDateStr, work_status:modalStatus, overtime_type:modalOT,
-    overtime_hours:+document.getElementById('otHours').value||0,
-    reward_total, pressure_total,
-    base_cost: modalStatus==='work'?1:0,
-    overtime_cost: modalStatus==='work'?(modalOT==='unpaid'?Math.min(3,+document.getElementById('otHours').value||0):modalOT==='paid'?Math.min(1.5,(+document.getElementById('otHours').value||0)*0.5):0):0,
-    daily_net: calcDayNet({work_status:modalStatus,overtime_type:modalOT,overtime_hours:+document.getElementById('otHours').value||0,rewards:modalRewards,pressures:modalPressures}),
-    level: getLevel({work_status:modalStatus,overtime_type:modalOT,overtime_hours:+document.getElementById('otHours').value||0,rewards:modalRewards,pressures:modalPressures}),
-    manual_override:false, note:document.getElementById('modalNote').value.trim(),
-    is_backfill: modalDateStr!==todayStr()
-  };
-  let { data: existing } = await db.from('daily_records').select('id').eq('user_id',user.id).eq('date',modalDateStr).maybeSingle();
-  let recordId;
-  if(existing){
-    await db.from('daily_records').update(recObj).eq('id',existing.id);
-    recordId=existing.id;
-    await db.from('daily_events').delete().eq('daily_record_id',recordId);
-  } else {
-    const { data: inserted, error } = await db.from('daily_records').insert(recObj).select().single();
-    if(error){ showToast(error.message,'error'); return; }
-    recordId=inserted.id;
-  }
-  const events=[];
-  modalRewards.forEach(r=>events.push({user_id:user.id,daily_record_id:recordId,event_type:'reward',tag:r.tag,level:String(r.level),score:r.score,note:''}));
-  modalPressures.forEach(p=>events.push({user_id:user.id,daily_record_id:recordId,event_type:'pressure',tag:p.tag,level:String(p.level),score:p.score,note:''}));
-  if(events.length) await db.from('daily_events').insert(events);
-  closeDayModal(); await loadAll(); showToast('已儲存');
-}
-
-async function deleteDayRecord(){
-  if(!modalDateStr) return;
-  const rec=state.records[modalDateStr];
-  if(rec){
-    await db.from('daily_events').delete().eq('daily_record_id',rec.id);
-    await db.from('daily_records').delete().eq('id',rec.id);
-  }
-  closeDayModal(); await loadAll(); showToast('已刪除');
+  const stats = getMonthStats();
+  document.getElementById('net1').textContent = '淨值 ' + fmt(stats.net);
+  renderSix(document.getElementById('six1'), stats.counts);
 }
 
 function renderSalary(){
-  const s=calcSalary();
-  document.getElementById('salaryTotal').textContent=s.total;
-  document.getElementById('fixedScoreBadge').textContent=`${s.fixedScore}/50`;
-  document.getElementById('wantScoreBadge').textContent=`${s.wantScore}/50`;
-  document.getElementById('infoIncome').textContent=s.income;
-  document.getElementById('infoDisposable').textContent=s.disposable;
-  renderBudgetList('fixed',state.budget.fixed);
-  renderBudgetList('want',state.budget.want);
-}
-function renderBudgetList(type,items){
-  const el=document.getElementById(type==='fixed'?'fixedList':'wantList');
-  el.innerHTML = items.length===0?`<p class="text-xs text-slate-400 text-center py-2">尚未添加</p>`:'';
-  items.forEach((item,idx)=>{
-    const checked = item.checked !== false;
-    const row=document.createElement('div'); row.className='flex items-center gap-2';
-    row.innerHTML=`
-      <button onclick="toggleBudgetCheck('${type}',${item.id},${checked})" class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center border ${checked?'bg-emerald-500 border-emerald-500 text-white':'bg-white border-slate-300 text-transparent'}">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
-      </button>
-      <span class="flex-1 min-w-0 text-sm truncate ${checked?'':'line-through text-slate-400'}">${esc(item.name)}</span>
-      <span class="font-semibold">${item.amount}</span>
-      <button onclick="removeBudgetItem('${type}',${item.id})" class="text-slate-400 hover:text-rose-500 px-1 shrink-0">×</button>
-    `;
-    el.appendChild(row);
-  });
+  const s = calcSalary();
+  document.getElementById('score').innerHTML = `${s.total}<small>/100</small>`;
+  document.getElementById('inc').textContent = s.income;
+  document.getElementById('free').textContent = s.disposable;
+  document.getElementById('fs').textContent = `${s.fixedScore}/50`;
+  document.getElementById('ws').textContent = `${s.wantScore}/50`;
+  renderBudgetList('fixed', state.budget.fixed);
+  renderBudgetList('want', state.budget.want);
 }
 
-async function toggleBudgetCheck(type,id,current){
-  await db.from('budget_items').update({checked:!current}).eq('id',id).eq('user_id',user.id);
-  await loadAll();
-}
-async function addBudgetItem(type){
-  const nameEl=document.getElementById(type==='fixed'?'newFixedName':'newWantName');
-  const amtEl=document.getElementById(type==='fixed'?'newFixedAmount':'newWantAmount');
-  const name=nameEl.value.trim(); const amount=+amtEl.value;
-  if(!name) return showToast('請輸入名稱','error');
-  if(!(amount>0)) return showToast('請輸入金額','error');
-  if(state.budget[type].length>=5) return showToast('最多 5 項','error');
-  await db.from('budget_items').insert({user_id:user.id,type,name,amount,checked:true});
-  nameEl.value=''; amtEl.value=''; await loadAll();
-}
-async function removeBudgetItem(type,id){
-  await db.from('budget_items').delete().eq('id',id).eq('user_id',user.id);
-  await loadAll();
+function renderBudgetList(type, items){
+  const el = document.getElementById(type==='fixed' ? 'fixed' : 'want');
+  if(!items.length){
+    el.innerHTML = '<div class="empty">尚未添加</div>';
+    return;
+  }
+  el.innerHTML = items.map(item=>{
+    const checked = item.checked !== false;
+    return `<div class="row">
+      <button type="button" class="ck ${checked?'':'off'}" data-ck="${type}:${item.id}:${checked}">${checked?'✓':''}</button>
+      <span class="n">${esc(item.name)}</span>
+      <b>${item.amount}</b>
+      <button type="button" class="x" data-del="${type}:${item.id}">×</button>
+    </div>`;
+  }).join('');
 }
 
 function renderReport(){
-  const s=calcSalary();
-  const counts={excellent:0,good:0,normal:0,unhappy:0,very_unhappy:0,leave:0};
-  let monthNet=0, unpaidH=0, paidH=0, rc=0, pc=0;
-  const rTags={}, pTags={};
-  for(let d=1;d<=31;d++){
-    const key=dateKey(currentYear,currentMonth,d); const rec=state.records[key]; if(!rec) continue;
-    counts[getLevel(rec)]++; monthNet+=calcDayNet(rec);
-    if(rec.overtime_type==='unpaid') unpaidH+=(+rec.overtime_hours||0);
-    if(rec.overtime_type==='paid') paidH+=(+rec.overtime_hours||0);
-    (rec.rewards||[]).forEach(r=>{rc++; rTags[r.tag]=(rTags[r.tag]||0)+1;});
-    (rec.pressures||[]).forEach(p=>{pc++; pTags[p.tag]=(pTags[p.tag]||0)+1;});
-  }
-  monthNet=round1(monthNet);
-  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(k)}×${v}`).join('、')||'—';
-  document.getElementById('reportContent').innerHTML=`
-    <div class="p-4 rounded-2xl bg-indigo-50"><p class="text-xs">薪資滿意度</p><p class="text-3xl font-extrabold text-indigo-700">${s.total}<span class="text-sm text-slate-400">/100</span></p><p class="text-xs">固定 ${s.fixedScore}/50 · 想要 ${s.wantScore}/50</p></div>
-    <div class="grid grid-cols-2 gap-2">
-      <div class="p-3 rounded-xl bg-slate-50"><p class="text-xs">本月淨值</p><p class="text-xl font-bold ${monthNet>=0?'text-emerald-600':'text-rose-600'}">${monthNet>=0?'+':''}${monthNet}</p></div>
-      <div class="p-3 rounded-xl bg-slate-50"><p class="text-xs">無薪/有薪</p><p class="text-xl font-bold">${unpaidH}h / ${paidH}h</p></div>
-    </div>
-    <div class="p-4 rounded-2xl bg-slate-50"><p class="text-xs font-bold mb-2">六色天數</p><div class="grid grid-cols-3 gap-2 text-center text-xs">${Object.keys(counts).map(lv=>`<div class="rounded-xl p-2" style="background:${LEVEL_COLOR[lv]}22"><p class="text-[10px]">${LEVEL_NAME[lv]}</p><p class="font-bold">${counts[lv]}</p></div>`).join('')}</div></div>
-    <div class="p-4 rounded-2xl bg-slate-50 text-xs space-y-1"><p><b>獎勵：</b>${rc} 次 · ${top(rTags)}</p><p><b>壓榨：</b>${pc} 次 · ${top(pTags)}</p></div>
+  const s = calcSalary();
+  const stats = getMonthStats();
+  document.getElementById('big').innerHTML = `${s.total}<small>/100</small>`;
+  document.getElementById('bd').textContent = `固定 ${s.fixedScore}/50 · 想要 ${s.wantScore}/50`;
+
+  const netEl = document.getElementById('net2');
+  netEl.textContent = fmt(stats.net);
+  netEl.className = 'v ' + (stats.net >= 0 ? 'pos' : 'neg');
+
+  document.getElementById('otStat').textContent = `${stats.unpaidH}h / ${stats.paidH}h`;
+  renderSix(document.getElementById('six2'), stats.counts);
+
+  document.getElementById('eventsRep').innerHTML = `
+    <b>獎勵：</b>${stats.rc} 次 · ${topTags(stats.rTags)}<br>
+    <b>壓榨：</b>${stats.pc} 次 · ${topTags(stats.pTags)}
   `;
 }
 
 function fillSettings(){
-  document.getElementById('setWorkName').value=state.settings.work_name||'';
-  document.getElementById('setIncome').value=state.settings.monthly_income||'';
-  document.getElementById('setSavings').value=state.settings.savings_initial||'';
-  document.getElementById('setBackfill').value=state.settings.backfill_days||7;
-}
-async function saveSettings(){
-  await db.from('user_settings').update({
-    work_name:document.getElementById('setWorkName').value.trim()||'我的工作',
-    monthly_income:+document.getElementById('setIncome').value||0,
-    savings_initial:+document.getElementById('setSavings').value||0,
-    backfill_days:+document.getElementById('setBackfill').value||7
-  }).eq('user_id',user.id);
-  await loadAll(); showToast('設定已儲存');
-}
-function exportJSON(){
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`work-value-${todayStr()}.json`; a.click();
-}
-async function deleteAccountData(){
-  if(!confirm('確定刪除你所有雲端資料？')) return;
-  await db.from('daily_events').delete().eq('user_id',user.id);
-  await db.from('daily_records').delete().eq('user_id',user.id);
-  await db.from('budget_items').delete().eq('user_id',user.id);
-  await db.from('user_settings').delete().eq('user_id',user.id);
-  await loadAll(); showToast('已刪除');
+  document.getElementById('nm').value = state.settings.work_name || '';
+  document.getElementById('sal').value = state.settings.monthly_income || '';
+  document.getElementById('sav').value = state.settings.savings_initial || '';
+  document.getElementById('bk').value = String(state.settings.backfill_days || 7);
 }
 
-document.querySelectorAll('.tabBtn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('.tabBtn').forEach(b=>{b.classList.remove('bg-blue-600','text-white');b.classList.add('text-slate-600');});
-    document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
-    btn.classList.add('bg-blue-600','text-white'); btn.classList.remove('text-slate-600');
-    document.getElementById(btn.dataset.tab).classList.add('active');
-    if(btn.dataset.tab==='calendar') renderCalendar();
-    if(btn.dataset.tab==='salary') renderSalary();
-    if(btn.dataset.tab==='report') renderReport();
-    if(btn.dataset.tab==='settings') fillSettings();
+/* ===== 分頁切換 ===== */
+function switchTab(id){
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.t === id);
   });
+  document.querySelectorAll('.pane').forEach(p=>{
+    p.classList.toggle('on', p.id === id);
+  });
+  if(id==='cal') renderCalendar();
+  if(id==='pay') renderSalary();
+  if(id==='rep') renderReport();
+  if(id==='set') fillSettings();
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-t]');
+  if(btn) switchTab(btn.dataset.t);
 });
+
+function changeMonth(delta){
+  currentMonth += delta;
+  if(currentMonth < 0){ currentMonth = 11; currentYear--; }
+  if(currentMonth > 11){ currentMonth = 0; currentYear++; }
+  renderCalendar();
+  if(document.getElementById('rep').classList.contains('on')) renderReport();
+}
+
+/* ===== 預算項目 ===== */
+async function addBudgetItem(type){
+  const nameEl = document.getElementById(type==='fixed' ? 'fn' : 'wn');
+  const amtEl = document.getElementById(type==='fixed' ? 'fa' : 'wa');
+  const name = nameEl.value.trim();
+  const amount = +amtEl.value;
+  if(!name) return showToast('請輸入名稱','error');
+  if(!(amount > 0)) return showToast('請輸入金額','error');
+  if(state.budget[type].length >= 5) return showToast('最多 5 項','error');
+
+  const { error } = await db.from('budget_items').insert({
+    user_id: user.id, type, name, amount, checked: true
+  });
+  if(error) return showToast(error.message,'error');
+
+  nameEl.value = '';
+  amtEl.value = '';
+  await loadAll();
+  switchTab('pay');
+}
+
+async function removeBudgetItem(type, id){
+  const { error } = await db.from('budget_items').delete().eq('id', id).eq('user_id', user.id);
+  if(error) return showToast(error.message,'error');
+  await loadAll();
+  switchTab('pay');
+}
+
+async function toggleBudgetCheck(type, id, current){
+  const { error } = await db.from('budget_items').update({ checked: !current }).eq('id', id).eq('user_id', user.id);
+  if(error) return showToast(error.message,'error');
+  await loadAll();
+  switchTab('pay');
+}
+
+document.addEventListener('click', async e=>{
+  const addBtn = e.target.closest('[data-add]');
+  if(addBtn){ addBudgetItem(addBtn.dataset.add); return; }
+
+  const delBtn = e.target.closest('[data-del]');
+  if(delBtn){
+    const [type, id] = delBtn.dataset.del.split(':');
+    removeBudgetItem(type, id);
+    return;
+  }
+
+  const ckBtn = e.target.closest('[data-ck]');
+  if(ckBtn){
+    const [type, id, current] = ckBtn.dataset.ck.split(':');
+    toggleBudgetCheck(type, id, current === 'true');
+  }
+});
+
+/* ===== 日曆點擊 / 打卡彈窗 ===== */
+document.getElementById('grid').addEventListener('click', e=>{
+  const cell = e.target.closest('[data-key]');
+  if(cell) openDayModal(cell.dataset.key);
+});
+
+function openDayModal(key){
+  const today = todayStr();
+  if(key > today){ showToast('不能記錄未來日期','error'); return; }
+  const diff = Math.floor((new Date(today) - new Date(key)) / 86400000);
+  const limit = +state.settings.backfill_days || 7;
+  if(diff > limit){ showToast(`只能補簽最近 ${limit} 天`,'error'); return; }
+
+  modalDateStr = key;
+  const rec = state.records[key];
+  modalStatus = rec?.work_status || 'work';
+  modalOT = rec?.overtime_type || 'none';
+  modalRewards = rec?.rewards ? JSON.parse(JSON.stringify(rec.rewards)) : [];
+  modalPressures = rec?.pressures ? JSON.parse(JSON.stringify(rec.pressures)) : [];
+
+  document.getElementById('modalDate').textContent = key + (key===today ? '（今天）' : '（補簽）');
+  document.getElementById('otHours').value = rec?.overtime_hours || '';
+  document.getElementById('modalNote').value = rec?.note || '';
+
+  document.getElementById('rewardTag').innerHTML = REWARD_TAGS.map(t=>`<option>${esc(t)}</option>`).join('');
+  document.getElementById('pressureTag').innerHTML = PRESSURE_TAGS.map(t=>`<option>${esc(t)}</option>`).join('');
+
+  syncStatusUI();
+  syncOTUI();
+  renderEventLists();
+  updatePreview();
+  document.getElementById('dayModal').classList.remove('hidden');
+}
+
+function closeDayModal(){
+  document.getElementById('dayModal').classList.add('hidden');
+  modalDateStr = null;
+}
+
+function syncStatusUI(){
+  document.querySelectorAll('.stBtn').forEach(b=>{
+    b.classList.toggle('on', b.dataset.status === modalStatus);
+  });
+  const isWork = modalStatus === 'work';
+  document.getElementById('overtimeBlock').style.display = isWork ? 'block' : 'none';
+  document.getElementById('eventBlock').style.display = isWork ? 'block' : 'none';
+  if(!isWork){ modalOT = 'none'; syncOTUI(); }
+}
+
+function syncOTUI(){
+  document.querySelectorAll('.otBtn').forEach(b=>{
+    b.classList.toggle('on', b.dataset.ot === modalOT);
+  });
+}
+
+document.querySelectorAll('.stBtn').forEach(b=>{
+  b.onclick = ()=>{ modalStatus = b.dataset.status; syncStatusUI(); updatePreview(); };
+});
+document.querySelectorAll('.otBtn').forEach(b=>{
+  b.onclick = ()=>{ modalOT = b.dataset.ot; syncOTUI(); updatePreview(); };
+});
+
+function addEvent(type){
+  const tagEl = document.getElementById(type==='reward' ? 'rewardTag' : 'pressureTag');
+  const lvlEl = document.getElementById(type==='reward' ? 'rewardLevel' : 'pressureLevel');
+  const tag = tagEl.value;
+  const lvl = parseInt(lvlEl.value, 10);
+  const score = type==='reward' ? lvl : -lvl;
+  const item = { tag, level: String(lvl), score };
+  if(type==='reward') modalRewards.push(item);
+  else modalPressures.push(item);
+  renderEventLists();
+  updatePreview();
+}
+
+function removeEvent(type, idx){
+  if(type==='reward') modalRewards.splice(idx,1);
+  else modalPressures.splice(idx,1);
+  renderEventLists();
+  updatePreview();
+}
+
+function renderEventLists(){
+  document.getElementById('rewardList').innerHTML = modalRewards.map((r,i)=>`
+    <div class="ev-row reward">
+      <span>${esc(r.tag)} <b>+${r.score}</b></span>
+      <button type="button" onclick="removeEvent('reward',${i})">×</button>
+    </div>`).join('');
+
+  document.getElementById('pressureList').innerHTML = modalPressures.map((p,i)=>`
+    <div class="ev-row pressure">
+      <span>${esc(p.tag)} <b>${p.score}</b></span>
+      <button type="button" onclick="removeEvent('pressure',${i})">×</button>
+    </div>`).join('');
+}
+
+function updatePreview(){
+  const temp = {
+    work_status: modalStatus,
+    overtime_type: modalOT,
+    overtime_hours: +document.getElementById('otHours').value || 0,
+    rewards: modalRewards,
+    pressures: modalPressures
+  };
+  const net = calcDayNet(temp);
+  const lv = getLevel(temp);
+  const cls = LEVEL_CLASS[lv] || 'm3';
+  document.getElementById('modalNetPreview').innerHTML =
+    `淨值：<b>${fmt(net)}</b> · 檔位：<b style="color:var(--${cls})">${LEVEL_NAMES[lv]||''}</b>`;
+}
+
+async function saveDayModal(){
+  if(!modalDateStr) return;
+  const hours = +document.getElementById('otHours').value || 0;
+  const isLeave = modalStatus === 'leave' || modalStatus === 'rest';
+  if(isLeave){
+    modalOT = 'none';
+    modalRewards = [];
+    modalPressures = [];
+  }
+  const temp = {
+    work_status: modalStatus,
+    overtime_type: modalOT,
+    overtime_hours: isLeave ? 0 : hours,
+    rewards: modalRewards,
+    pressures: modalPressures
+  };
+  const daily_net = calcDayNet(temp);
+  const level = getLevel(temp);
+  const reward_total = modalRewards.reduce((s,r)=>s+ +r.score, 0);
+  const pressure_total = modalPressures.reduce((s,p)=>s+ +p.score, 0);
+  let overtime_cost = 0;
+  if(modalStatus==='work'){
+    if(modalOT==='unpaid') overtime_cost = Math.min(3, hours);
+    if(modalOT==='paid') overtime_cost = Math.min(1.5, hours * 0.5);
+  }
+
+  const recObj = {
+    user_id: user.id,
+    date: modalDateStr,
+    work_status: modalStatus,
+    overtime_type: isLeave ? 'none' : modalOT,
+    overtime_hours: isLeave ? 0 : hours,
+    reward_total,
+    pressure_total,
+    base_cost: modalStatus==='work' ? 1 : 0,
+    overtime_cost: round1(overtime_cost),
+    daily_net,
+    level,
+    manual_override: false,
+    note: document.getElementById('modalNote').value.trim(),
+    is_backfill: modalDateStr !== todayStr()
+  };
+
+  const { data: existing } = await db.from('daily_records')
+    .select('id').eq('user_id', user.id).eq('date', modalDateStr).maybeSingle();
+
+  let recordId;
+  if(existing){
+    const { error } = await db.from('daily_records').update(recObj).eq('id', existing.id);
+    if(error) return showToast(error.message,'error');
+    recordId = existing.id;
+    await db.from('daily_events').delete().eq('daily_record_id', recordId);
+  } else {
+    const { data: inserted, error } = await db.from('daily_records').insert(recObj).select().single();
+    if(error) return showToast(error.message,'error');
+    recordId = inserted.id;
+  }
+
+  const events = [];
+  modalRewards.forEach(r=>events.push({
+    user_id: user.id, daily_record_id: recordId,
+    event_type:'reward', tag:r.tag, level:String(r.level), score:r.score, note:''
+  }));
+  modalPressures.forEach(p=>events.push({
+    user_id: user.id, daily_record_id: recordId,
+    event_type:'pressure', tag:p.tag, level:String(p.level), score:p.score, note:''
+  }));
+
+  if(events.length){
+    const { error } = await db.from('daily_events').insert(events);
+    if(error) return showToast(error.message,'error');
+  }
+
+  closeDayModal();
+  await loadAll();
+  showToast('已儲存');
+}
+
+async function deleteDayRecord(){
+  if(!modalDateStr) return;
+  const rec = state.records[modalDateStr];
+  if(rec){
+    await db.from('daily_events').delete().eq('daily_record_id', rec.id).eq('user_id', user.id);
+    await db.from('daily_records').delete().eq('id', rec.id).eq('user_id', user.id);
+  }
+  closeDayModal();
+  await loadAll();
+  showToast('已刪除');
+}
+
+/* ===== 設定 ===== */
+async function saveSettings(){
+  const name = document.getElementById('nm').value.trim() || '我的工作';
+  const income = +document.getElementById('sal').value || 0;
+  const savings = +document.getElementById('sav').value || 0;
+  const backfill = +document.getElementById('bk').value || 7;
+
+  const { error } = await db.from('user_settings').update({
+    work_name: name,
+    monthly_income: income,
+    savings_initial: savings,
+    backfill_days: backfill
+  }).eq('user_id', user.id);
+  if(error) return showToast(error.message,'error');
+
+  await loadAll();
+  showToast('設定已儲存');
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = '已儲存 ✓';
+  setTimeout(()=>{ btn.textContent = '儲存設定'; }, 1200);
+}
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `work-value-${todayStr()}.json`;
+  a.click();
+  showToast('已匯出 JSON');
+}
+
+async function deleteAccountData(){
+  if(!confirm('確定刪除你所有雲端資料？此操作無法復原。')) return;
+  await db.from('daily_events').delete().eq('user_id', user.id);
+  await db.from('daily_records').delete().eq('user_id', user.id);
+  await db.from('budget_items').delete().eq('user_id', user.id);
+  await db.from('user_settings').delete().eq('user_id', user.id);
+  await loadAll();
+  showToast('已刪除所有資料');
+}
 </script>
 </body>
 </html>
