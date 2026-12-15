@@ -289,16 +289,20 @@ async function loadAll(){
     const rec = Object.values(state.records).find(r=>r.id===e.daily_record_id);
     if(rec){ if(e.event_type==='reward') rec.rewards.push(e); else rec.pressures.push(e); }
   });
-  renderCalendar(); renderSalary(); renderReport(); fillSettings();
-  checkOnboardingAndMonthly();
+  renderCalendar(); renderSalary(); renderReport(); fillSettings()
 }
-
-async function checkOnboardingAndMonthly() {
+  async function checkOnboardingAndMonthly() {
   const income = +state.settings.monthly_income || 0;
   const hasFixed = state.budget.fixed.length > 0;
 
-  if (income <= 0 || !hasFixed) {
+  // 只有月收入还没填时才弹初次引导
+  if (income <= 0) {
     showOnboardingModal();
+    return;
+  }
+
+  // 如果月收入有了、但固定开销为空，不重复弹初次引导，只提示去薪资页
+  if (!hasFixed) {
     return;
   }
 
@@ -317,7 +321,6 @@ function showOnboardingModal() {
   const m = document.getElementById('onboardingModal');
   m.classList.remove('hidden'); m.classList.add('flex');
 }
-
 async function saveOnboarding() {
   const workName = document.getElementById('obWorkName').value.trim() || '我的工作';
   const income = +document.getElementById('obIncome').value || 0;
@@ -328,12 +331,21 @@ async function saveOnboarding() {
     monthly_income: income
   }).eq('user_id', user.id);
 
-  document.getElementById('onboardingModal').classList.add('hidden');
-  await loadAll();
+  // 先关弹窗，再刷新数据
+  const m = document.getElementById('onboardingModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+
+  // 保存后不要触发弹窗检查，直接刷新页面数据
+renderCalendar();
+renderSalary();
+renderReport();
+fillSettings();
+
+  // 跳到薪资页，让用户加固定开销/想要需求
   document.querySelector('.tabBtn[data-tab="salary"]').click();
   showToast('请添加固定开销和想要需求');
 }
-
 function showSalaryConfirmModal(ym) {
   document.getElementById('prevIncomeText').textContent = state.settings.monthly_income || 0;
   document.getElementById('newIncomeInput').value = state.settings.monthly_income || 0;
