@@ -12,29 +12,162 @@
   .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
   .tab-section{display:none}
   .tab-section.active{display:block}
+
+  /* ===== 新登录页国风 UI（限定在 #authScreen） ===== */
+  #authScreen{
+    --gold:#e8c26a;--jade:#5fe3c0;--cream:#fff3d4;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+    font-family:var(--serif);color:var(--cream);background:#0a1a3d;overflow-x:hidden;
+  }
+  #authScreen *{box-sizing:border-box;margin:0}
+  #authScreen .bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  #authScreen .bg svg{width:100%;height:100%;display:block}
+  #authScreen .cloud{fill:rgba(180,240,230,.14);stroke:var(--gold);stroke-width:1.3;animation:drift 14s ease-in-out infinite alternate}
+  #authScreen .c2{animation-duration:19s;animation-delay:-5s}
+  #authScreen .c3{animation-duration:23s;animation-delay:-9s}
+  @keyframes drift{to{transform:translateX(22px)}}
+  #authScreen .star{fill:#fff;animation:tw 3s ease-in-out infinite}
+  #authScreen .star:nth-child(2n){animation-delay:-1s}
+  #authScreen .star:nth-child(3n){animation-delay:-2s}
+  @keyframes tw{50%{opacity:.2}}
+  #authScreen .crane{fill:#fff;stroke:#fff;stroke-width:.8;animation:fly 26s linear infinite}
+  #authScreen .crane.b{animation-duration:34s;animation-delay:-14s}
+  @keyframes fly{from{transform:translate(-60px,0)}to{transform:translate(480px,-40px)}}
+  #authScreen .rip{fill:none;stroke:rgba(120,255,220,.55);stroke-width:1;transform-box:fill-box;transform-origin:center;animation:rip 5s ease-out infinite}
+  #authScreen .rip:nth-of-type(2){animation-delay:-2s}
+  #authScreen .rip:nth-of-type(3){animation-delay:-3.5s}
+  @keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+  #authScreen .glow{animation:glow 4s ease-in-out infinite alternate}
+  @keyframes glow{to{opacity:.6}}
+
+  #authScreen .lantern{position:fixed;z-index:1;width:22px;height:28px;border-radius:45% 45% 40% 40%;
+    background:radial-gradient(circle at 50% 40%,#fff2a8,#f6b73c 60%,#d9822b);
+    box-shadow:0 0 18px 6px rgba(255,200,80,.55);
+    animation:sway 4s ease-in-out infinite alternate,bob 6s ease-in-out infinite;transform-origin:50% -20px}
+  #authScreen .lantern::before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:22px;background:var(--gold)}
+  #authScreen .lantern::after{content:"";position:absolute;left:50%;bottom:-12px;width:2px;height:12px;background:#e0562b;transform:translateX(-50%)}
+  #authScreen .l1{top:42px;left:7%}
+  #authScreen .l2{top:90px;right:8%;transform:scale(1.3);animation-delay:-1s}
+  #authScreen .l3{top:230px;left:3%;transform:scale(.7);animation-delay:-2s}
+  #authScreen .l4{top:30px;right:30%;transform:scale(.6);animation-delay:-3s}
+  @keyframes sway{from{rotate:-6deg}to{rotate:6deg}}
+  @keyframes bob{50%{translate:0 10px}}
+
+  #authScreen .wrap{position:relative;z-index:2;max-width:420px;margin:0 auto;padding:11vh 18px 60px}
+  #authScreen .card{position:relative;padding:34px 24px 26px;border-radius:14px;
+    background:linear-gradient(160deg,rgba(14,40,80,.62),rgba(8,50,60,.55));
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1px solid rgba(232,194,106,.7);
+    box-shadow:0 0 0 5px rgba(232,194,106,.12),0 18px 50px rgba(0,10,30,.55),inset 0 0 40px rgba(95,227,192,.08);
+    animation:rise .8s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}}
+  #authScreen .seal{position:absolute;top:-16px;right:18px;width:46px;height:46px;background:#c3262e;color:#ffe9b8;
+    display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1.1;text-align:center;letter-spacing:1px;
+    border-radius:4px;transform:rotate(6deg);box-shadow:0 4px 10px rgba(0,0,0,.4);outline:1px solid #ffe9b8;outline-offset:-4px}
+  #authScreen h1{font-size:29px;font-weight:900;letter-spacing:4px;
+    background:linear-gradient(180deg,#fff7da,#e8c26a);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 10px rgba(232,194,106,.45))}
+  #authScreen .sub{margin:10px 0 6px;font-size:14px;color:#bfe9dc;display:flex;align-items:center;gap:8px}
+  #authScreen .sub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  #authScreen label{display:block;margin:16px 0 8px;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+  #authScreen .field{position:relative}
+  #authScreen input{width:100%;height:50px;padding:0 46px 0 16px;font:inherit;font-size:16px;color:var(--cream);
+    background:rgba(5,20,45,.55);border:1px solid rgba(232,194,106,.45);border-radius:10px;outline:none;transition:.2s}
+  #authScreen input::placeholder{color:rgba(255,243,212,.4)}
+  #authScreen input:focus{border-color:var(--jade);box-shadow:0 0 0 4px rgba(95,227,192,.2),0 0 18px rgba(95,227,192,.3)}
+  #authScreen .eye{position:absolute;right:4px;top:4px;width:42px;height:42px;border:0;background:none;font-size:18px;cursor:pointer;opacity:.75}
+  #authScreen .btn{width:100%;height:52px;margin-top:26px;border:1px solid #fff3c0;border-radius:26px;font:inherit;font-size:19px;font-weight:900;
+    letter-spacing:10px;text-indent:10px;color:#3a2200;cursor:pointer;
+    background:linear-gradient(135deg,#ffe49a,#e8b04a 55%,#f3cf78);
+    box-shadow:0 0 24px rgba(255,200,90,.5),0 5px 0 #a8741f;transition:.12s}
+  #authScreen .btn:active{transform:translateY(4px);box-shadow:0 0 14px rgba(255,200,90,.5),0 1px 0 #a8741f}
+  #authScreen .alt{text-align:center;margin-top:22px;font-size:14px;color:#bfe9dc}
+  #authScreen .alt button{font:inherit;font-weight:700;color:var(--jade);background:none;border:0;border-bottom:1px solid var(--jade);margin-left:4px;cursor:pointer}
+  #authScreen .tip{margin-top:20px;padding:10px 12px;font-size:13px;line-height:1.6;color:#d8efe6;background:rgba(95,227,192,.1);border-left:3px solid var(--jade);border-radius:3px}
+  #authScreen .foot{text-align:center;margin-top:20px;font-size:13px;letter-spacing:4px;color:var(--gold);opacity:.85}
+  @media (prefers-reduced-motion:reduce){#authScreen *{animation:none!important}}
 </style>
 </head>
 <body class="text-slate-800 min-h-screen py-4 px-3">
 
 <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-sm pointer-events-none"></div>
 
-<!-- Auth Screen -->
-<div id="authScreen" class="max-w-sm mx-auto mt-10 bg-white rounded-3xl shadow-lg p-6 space-y-4">
-  <h1 class="text-xl font-bold text-slate-900">奋斗吧！ 小牛马！</h1>
-  <p class="text-xs text-slate-500">登录后数据会云端保存，多设备同步。</p>
-  <div>
-    <label class="block text-xs font-semibold text-slate-600 mb-1">邮箱</label>
-    <input id="authEmail" type="email" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+<div id="authScreen" class="fixed inset-0 z-40 overflow-y-auto">
+  <div class="bg">
+  <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0" stop-color="#071533"/><stop offset=".45" stop-color="#143a7a"/><stop offset=".68" stop-color="#2a8fa6"/><stop offset=".8" stop-color="#f4d27a"/><stop offset="1" stop-color="#f4d27a"/>
+    </linearGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8fc9"/><stop offset="1" stop-color="#6fcfc0" stop-opacity=".6"/></linearGradient>
+    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5d9b"/><stop offset="1" stop-color="#2fb59a"/></linearGradient>
+    <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a5c"/><stop offset="1" stop-color="#14705f"/></linearGradient>
+    <linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46d6bb"/><stop offset="1" stop-color="#0b3f6e"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
+    <filter id="bl"><feGaussianBlur stdDeviation="9"/></filter>
+    <symbol id="cl" viewBox="0 0 70 34"><path d="M6 28c-6-8 2-16 10-12 2-10 18-12 22-2 8-8 22 0 18 12 8 0 10 10 0 10H10c-6 0-8-4-4-8z"/><path d="M26 22c4-6 12-4 10 2M44 20c3-4 9-2 8 2" fill="none"/></symbol>
+   </defs>
+   <rect width="400" height="800" fill="url(#sky)"/>
+   <g>
+    <circle class="star" cx="40" cy="40" r="1.2"/><circle class="star" cx="120" cy="70" r="1"/><circle class="star" cx="210" cy="30" r="1.3"/>
+    <circle class="star" cx="290" cy="60" r="1"/><circle class="star" cx="360" cy="25" r="1.2"/><circle class="star" cx="80" cy="150" r="1"/>
+    <circle class="star" cx="250" cy="140" r="1.1"/><circle class="star" cx="170" cy="110" r="1"/><circle class="star" cx="380" cy="130" r="1"/>
+   </g>
+   <circle cx="318" cy="86" r="16" fill="#fff6d2"/><circle cx="318" cy="86" r="40" fill="url(#sun)" opacity=".5"/>
+   <use class="cloud c1" href="#cl" x="-10" y="120" width="110" height="54"/>
+   <use class="cloud c2" href="#cl" x="270" y="170" width="120" height="58"/>
+   <use class="cloud c3" href="#cl" x="120" y="300" width="90" height="44"/>
+   <use class="cloud c2" href="#cl" x="-20" y="420" width="100" height="48"/>
+   <g class="crane" transform="translate(0,200)"><path d="M0 0Q8-9 16 0Q8-3 0 0ZM16 0Q24-9 32 0Q24-3 16 0Z"/></g>
+   <g class="crane b" transform="translate(0,260)"><path d="M0 0Q6-7 12 0Q6-2 0 0ZM12 0Q18-7 24 0Q18-2 12 0Z"/></g>
+   <ellipse class="glow" cx="200" cy="560" rx="200" ry="70" fill="#ffd27a" opacity=".85" filter="url(#bl)"/>
+   <path d="M0 600V500Q35 455 65 495Q95 430 130 410Q165 450 195 500Q235 470 275 500Q325 430 365 470L400 490V600Z" fill="url(#m1)"/>
+   <path d="M0 640V545Q45 470 95 525Q125 410 170 370Q215 440 240 545Q290 505 330 560L400 540V640Z" fill="url(#m2)"/>
+   <path d="M150 400Q170 380 190 440M135 450Q160 425 175 480" fill="none" stroke="#e8c26a" stroke-width=".8" opacity=".7"/>
+   <ellipse cx="120" cy="590" rx="170" ry="22" fill="#b8fff0" opacity=".28" filter="url(#bl)"/>
+   <ellipse cx="300" cy="610" rx="150" ry="18" fill="#b8fff0" opacity=".25" filter="url(#bl)"/>
+   <rect y="630" width="400" height="170" fill="url(#wt)"/>
+   <rect x="170" y="636" width="60" height="150" fill="#ffd27a" opacity=".18" filter="url(#bl)"/>
+   <ellipse class="rip" cx="190" cy="700" rx="40" ry="8"/><ellipse class="rip" cx="270" cy="740" rx="50" ry="9"/><ellipse class="rip" cx="110" cy="765" rx="45" ry="8"/>
+   <path d="M0 790V545Q30 530 62 552Q82 600 96 680Q110 740 140 790Z" fill="url(#m3)"/>
+   <g transform="translate(6,500)">
+    <path d="M2 44L24 26L46 44Q24 40 2 44Z" fill="#e8a63a"/><path d="M10 38L24 20L38 38Z" fill="#c9852a"/>
+    <rect x="8" y="44" width="32" height="3" fill="#a8641f"/>
+    <rect x="14" y="40" width="20" height="5" fill="#ffd877" class="glow"/>
+   </g>
+   <path d="M70 590Q74 650 72 700" stroke="#d9fff6" stroke-width="5" opacity=".75" fill="none"/>
+   <path d="M400 790V570Q372 556 340 586Q318 640 306 700Q296 750 270 790Z" fill="url(#m3)"/>
+   <g transform="translate(332,520)">
+    <path d="M30 70Q22 46 34 34Q44 22 30 8" fill="none" stroke="#0a1f45" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="14" cy="30" rx="22" ry="8" fill="#12356b"/><ellipse cx="42" cy="12" rx="26" ry="8" fill="#17467f"/><ellipse cx="22" cy="2" rx="16" ry="6" fill="#0f2c5a"/>
+   </g>
+   <path d="M0 800V765Q60 745 130 772V800ZM260 800V780Q330 755 400 768V800Z" fill="#06182f"/>
+  </svg>
   </div>
-  <div>
-    <label class="block text-xs font-semibold text-slate-600 mb-1">密码</label>
-    <input id="authPassword" type="password" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+
+  <i class="lantern l1"></i><i class="lantern l2"></i><i class="lantern l3"></i><i class="lantern l4"></i>
+
+  <div class="wrap">
+   <div class="card">
+    <div class="seal">奋<br>斗</div>
+    <h1>奋斗吧！小牛马！</h1>
+    <p class="sub">登录后数据云端保存，多设备同步</p>
+
+    <label for="authEmail">邮箱</label>
+    <div class="field"><input id="authEmail" type="email" placeholder="请输入邮箱" autocomplete="email"></div>
+
+    <label for="authPassword">密码</label>
+    <div class="field">
+     <input id="authPassword" type="password" placeholder="请输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()">
+     <button class="eye" type="button" aria-label="显示或隐藏密码" onclick="var p=document.getElementById('authPassword');p.type=p.type==='password'?'text':'password'">👁</button>
+    </div>
+
+    <button class="btn" id="loginBtn" type="button" onclick="signIn()">登 录</button>
+    <p class="alt">初来乍到？<button id="registerBtn" type="button" onclick="signUp()">立即注册</button></p>
+    <p class="tip">🏮 首次注册如开启邮箱验证，请到邮箱点确认后再登录。</p>
+   </div>
+   <p class="foot">山河远阔 · 马到成功</p>
   </div>
-  <div class="flex gap-2">
-    <button onclick="signIn()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">登录</button>
-    <button onclick="signUp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">注册</button>
-  </div>
-  <p class="text-[11px] text-slate-400">首次注册如开启邮箱验证，请到邮箱点确认后再登录。</p>
 </div>
 
 <!-- App -->
