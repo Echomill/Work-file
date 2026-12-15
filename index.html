@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>工作值不值｜Work Value Tracker</title>
+<title>奋斗吧！牛马！｜Work Value Tracker</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -92,20 +92,36 @@
       <div class="grid grid-cols-2 gap-2 text-xs">
         <div class="p-3 rounded-xl bg-slate-50"><p class="text-slate-500">月收入</p><p id="infoIncome" class="font-bold">0</p></div>
         <div class="p-3 rounded-xl bg-slate-50"><p class="text-slate-500">可支配</p><p id="infoDisposable" class="font-bold">0</p></div>
-      </div>
+      </div> 
       <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
-        <div class="flex justify-between"><h3 class="text-sm font-bold">固定開銷（3～5 項）</h3><span id="fixedScoreBadge" class="text-emerald-600 font-bold">0/50</span></div>
-        <div id="fixedList" class="space-y-2"></div>
-        <div class="flex gap-2">
-          <input id="newFixedName" placeholder="名稱" class="flex-1 px-3 py-2 rounded-xl text-sm border">
-          <input id="newFixedAmount" type="number" placeholder="金額" class="w-24 px-3 py-2 rounded-xl text-sm border">
-          <button onclick="addBudgetItem('fixed')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-sm">添加</button>
-        </div>
-      </div>
-      <div class="p-4 rounded-2xl bg-slate-50 space-y-2">
-        <div class="flex justify-between"><h3 class="text-sm font-bold">想要需求（3～5 項）</h3><span id="wantScoreBadge" class="text-emerald-600 font-bold">0/50</span></div>
-        <div id="wantList" class="space-y-2"></div>
-        <div class="flex gap-2">
+  <div class="flex justify-between">
+    <h3 class="text-sm font-bold">固定開銷（3～5 項）</h3>
+    <span id="fixedScoreBadge" class="text-emerald-600 font-bold">0/50</span>
+  </div>
+  <div id="fixedList" class="space-y-2"></div>
+  <div class="space-y-2">
+    <input id="newFixedName" placeholder="名稱" class="w-full min-w-0 px-3 py-2 rounded-xl text-sm border">
+    <div class="flex gap-2">
+      <input id="newFixedAmount" type="number" placeholder="金額" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-sm border">
+      <button onclick="addBudgetItem('fixed')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 text-white text-sm font-semibold">添加</button>
+    </div>
+  </div>
+</div>
+
+<div class="p-4 rounded-2xl bg-slate-50 space-y-2">
+  <div class="flex justify-between">
+    <h3 class="text-sm font-bold">想要需求（3～5 項）</h3>
+    <span id="wantScoreBadge" class="text-emerald-600 font-bold">0/50</span>
+  </div>
+  <div id="wantList" class="space-y-2"></div>
+  <div class="space-y-2">
+    <input id="newWantName" placeholder="名稱" class="w-full min-w-0 px-3 py-2 rounded-xl text-sm border">
+    <div class="flex gap-2">
+      <input id="newWantAmount" type="number" placeholder="金額" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-sm border">
+      <button onclick="addBudgetItem('want')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 text-white text-sm font-semibold">添加</button>
+    </div>
+  </div>
+</div>
           <input id="newWantName" placeholder="名稱" class="flex-1 px-3 py-2 rounded-xl text-sm border">
           <input id="newWantAmount" type="number" placeholder="金額" class="w-24 px-3 py-2 rounded-xl text-sm border">
           <button onclick="addBudgetItem('want')" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-sm">添加</button>
@@ -576,10 +592,23 @@ function renderBudgetList(type,items){
   const el=document.getElementById(type==='fixed'?'fixedList':'wantList');
   el.innerHTML = items.length===0?`<p class="text-xs text-slate-400 text-center py-2">尚未添加</p>`:'';
   items.forEach((item,idx)=>{
+    const checked = item.checked !== false;
     const row=document.createElement('div'); row.className='flex items-center gap-2';
-    row.innerHTML=`<span class="flex-1 text-sm truncate">${esc(item.name)}</span><span class="font-semibold">${item.amount}</span><button onclick="removeBudgetItem('${type}',${item.id})" class="text-slate-400 hover:text-rose-500">×</button>`;
+    row.innerHTML=`
+      <button onclick="toggleBudgetCheck('${type}',${item.id},${checked})" class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center border ${checked?'bg-emerald-500 border-emerald-500 text-white':'bg-white border-slate-300 text-transparent'}">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+      </button>
+      <span class="flex-1 min-w-0 text-sm truncate ${checked?'':'line-through text-slate-400'}">${esc(item.name)}</span>
+      <span class="font-semibold">${item.amount}</span>
+      <button onclick="removeBudgetItem('${type}',${item.id})" class="text-slate-400 hover:text-rose-500 px-1 shrink-0">×</button>
+    `;
     el.appendChild(row);
   });
+}
+
+async function toggleBudgetCheck(type,id,current){
+  await db.from('budget_items').update({checked:!current}).eq('id',id).eq('user_id',user.id);
+  await loadAll();
 }
 async function addBudgetItem(type){
   const nameEl=document.getElementById(type==='fixed'?'newFixedName':'newWantName');
@@ -588,7 +617,7 @@ async function addBudgetItem(type){
   if(!name) return showToast('請輸入名稱','error');
   if(!(amount>0)) return showToast('請輸入金額','error');
   if(state.budget[type].length>=5) return showToast('最多 5 項','error');
-  await db.from('budget_items').insert({user_id:user.id,type,name,amount});
+  await db.from('budget_items').insert({user_id:user.id,type,name,amount,checked:true});
   nameEl.value=''; amtEl.value=''; await loadAll();
 }
 async function removeBudgetItem(type,id){
