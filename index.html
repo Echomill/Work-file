@@ -15,13 +15,12 @@
 body{font-family:var(--serif);color:var(--cream);min-height:100vh;background:#0a1a3d;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 .hidden{display:none!important}
 
-/* ===== Toast ===== */
 #toastContainer{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;width:91%;max-width:360px;pointer-events:none}
 .toast{background:#071533;color:#fff3d4;border:1px solid var(--gold);padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px;opacity:0;transform:translateY(-8px);transition:all .3s}
 .toast.error{background:#7f1d1d;border-color:#fca5a5;color:#ffe4e6}
 .toast.show{opacity:1;transform:translateY(0)}
 
-/* ===== 登录页（限定 #authScreen） ===== */
+/* 登录页 */
 #authScreen{position:fixed;inset:0;z-index:40;overflow-y:auto;font-family:var(--serif);color:var(--cream);background:#0a1a3d}
 #authScreen *{box-sizing:border-box;margin:0}
 #authScreen .bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
@@ -43,10 +42,7 @@ body{font-family:var(--serif);color:var(--cream);min-height:100vh;background:#0a
 @keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
 #authScreen .glow{animation:glow 4s ease-in-out infinite alternate}
 @keyframes glow{to{opacity:.6}}
-#authScreen .lantern{position:fixed;z-index:1;width:22px;height:28px;border-radius:45% 45% 40% 40%;
-  background:radial-gradient(circle at 50% 40%,#fff2a8,#f6b73c 60%,#d9822b);
-  box-shadow:0 0 18px 6px rgba(255,200,80,.55);
-  animation:sway 4s ease-in-out infinite alternate,bob 6s ease-in-out infinite;transform-origin:50% -20px}
+#authScreen .lantern{position:fixed;z-index:1;width:22px;height:28px;border-radius:45% 45% 40% 40%;background:radial-gradient(circle at 50% 40%,#fff2a8,#f6b73c 60%,#d9822b);box-shadow:0 0 18px 6px rgba(255,200,80,.55);animation:sway 4s ease-in-out infinite alternate,bob 6s ease-in-out infinite;transform-origin:50% -20px}
 #authScreen .lantern::before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:22px;background:var(--gold)}
 #authScreen .lantern::after{content:"";position:absolute;left:50%;bottom:-12px;width:2px;height:12px;background:#e0562b;transform:translateX(-50%)}
 #authScreen .l1{top:42px;left:7%}
@@ -56,40 +52,27 @@ body{font-family:var(--serif);color:var(--cream);min-height:100vh;background:#0a
 @keyframes sway{from{rotate:-6deg}to{rotate:6deg}}
 @keyframes bob{50%{translate:0 10px}}
 #authScreen .wrap{position:relative;z-index:2;max-width:420px;margin:0 auto;padding:11vh 18px 60px}
-#authScreen .card{position:relative;padding:34px 24px 26px;border-radius:14px;
-  background:linear-gradient(160deg,rgba(14,40,80,.62),rgba(8,50,60,.55));
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  border:1px solid rgba(232,194,106,.7);
-  box-shadow:0 0 0 5px rgba(232,194,106,.12),0 18px 50px rgba(0,10,30,.55),inset 0 0 40px rgba(95,227,192,.08);
-  animation:rise .8s ease both}
+#authScreen .card{position:relative;padding:34px 24px 26px;border-radius:14px;background:linear-gradient(160deg,rgba(14,40,80,.62),rgba(8,50,60,.55));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(232,194,106,.7);box-shadow:0 0 0 5px rgba(232,194,106,.12),0 18px 50px rgba(0,10,30,.55),inset 0 0 40px rgba(95,227,192,.08);animation:rise .8s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}}
-#authScreen .seal{position:absolute;top:-16px;right:18px;width:46px;height:46px;background:#c3262e;color:#ffe9b8;
-  display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1.1;text-align:center;letter-spacing:1px;
-  border-radius:4px;transform:rotate(6deg);box-shadow:0 4px 10px rgba(0,0,0,.4);outline:1px solid #ffe9b8;outline-offset:-4px}
-#authScreen h1{font-size:29px;font-weight:900;letter-spacing:4px;
-  background:linear-gradient(180deg,#fff7da,#e8c26a);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 10px rgba(232,194,106,.45))}
+#authScreen .seal{position:absolute;top:-16px;right:18px;width:46px;height:46px;background:#c3262e;color:#ffe9b8;display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1.1;text-align:center;letter-spacing:1px;border-radius:4px;transform:rotate(6deg);box-shadow:0 4px 10px rgba(0,0,0,.4);outline:1px solid #ffe9b8;outline-offset:-4px}
+#authScreen h1{font-size:29px;font-weight:900;letter-spacing:4px;background:linear-gradient(180deg,#fff7da,#e8c26a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(232,194,106,.45))}
 #authScreen .sub{margin:10px 0 6px;font-size:14px;color:#bfe9dc;display:flex;align-items:center;gap:8px}
 #authScreen .sub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
 #authScreen label{display:block;margin:16px 0 8px;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--gold)}
 #authScreen .field{position:relative}
-#authScreen input{width:100%;height:50px;padding:0 46px 0 16px;font:inherit;font-size:16px;color:var(--cream);
-  background:rgba(5,20,45,.55);border:1px solid rgba(232,194,106,.45);border-radius:10px;outline:none;transition:.2s}
+#authScreen input{width:100%;height:50px;padding:0 46px 0 16px;font:inherit;font-size:16px;color:var(--cream);background:rgba(5,20,45,.55);border:1px solid rgba(232,194,106,.45);border-radius:10px;outline:none;transition:.2s}
 #authScreen input::placeholder{color:rgba(255,243,212,.4)}
 #authScreen input:focus{border-color:var(--jade);box-shadow:0 0 0 4px rgba(95,227,192,.2),0 0 18px rgba(95,227,192,.3)}
 #authScreen .eye{position:absolute;right:4px;top:4px;width:42px;height:42px;border:0;background:none;font-size:18px;cursor:pointer;opacity:.75}
-#authScreen .btn{width:100%;height:52px;margin-top:26px;border:1px solid #fff3c0;border-radius:26px;font:inherit;font-size:19px;font-weight:900;
-  letter-spacing:10px;text-indent:10px;color:#3a2200;cursor:pointer;
-  background:linear-gradient(135deg,#ffe49a,#e8b04a 55%,#f3cf78);
-  box-shadow:0 0 24px rgba(255,200,90,.5),0 5px 0 #a8741f;transition:.12s}
+#authScreen .btn{width:100%;height:52px;margin-top:26px;border:1px solid #fff3c0;border-radius:26px;font:inherit;font-size:19px;font-weight:900;letter-spacing:10px;text-indent:10px;color:#3a2200;cursor:pointer;background:linear-gradient(135deg,#ffe49a,#e8b04a 55%,#f3cf78);box-shadow:0 0 24px rgba(255,200,90,.5),0 5px 0 #a8741f;transition:.12s}
 #authScreen .btn:active{transform:translateY(4px);box-shadow:0 0 14px rgba(255,200,90,.5),0 1px 0 #a8741f}
 #authScreen .alt{text-align:center;margin-top:22px;font-size:14px;color:#bfe9dc}
 #authScreen .alt button{font:inherit;font-weight:700;color:var(--jade);background:none;border:0;border-bottom:1px solid var(--jade);margin-left:4px;cursor:pointer}
 #authScreen .tip{margin-top:20px;padding:10px 12px;font-size:13px;line-height:1.6;color:#d8efe6;background:rgba(95,227,192,.1);border-left:3px solid var(--jade);border-radius:3px}
 #authScreen .foot{text-align:center;margin-top:20px;font-size:13px;letter-spacing:4px;color:var(--gold);opacity:.85}
 
-/* ===== 内部页面（国潮风） ===== */
-#appScreen{position:relative;min-height:100vh}
+/* 内部页面 */
+#appScreen{position:relative;min-height:100vh;padding-bottom:76px}
 #appScreen .bg{position:fixed;inset:0;z-index:0;pointer-events:none}
 #appScreen .bg svg{width:100%;height:100%;display:block}
 #appScreen .cloud{fill:rgba(180,240,230,.12);stroke:var(--gold);stroke-width:1.2;animation:dr 16s ease-in-out infinite alternate}
@@ -108,8 +91,9 @@ body{font-family:var(--serif);color:var(--cream);min-height:100vh;background:#0a
 .hd p{font-size:14px;color:var(--mut);margin-top:4px}
 .seal{position:absolute;top:8px;right:92px;width:30px;height:30px;background:#c3262e;color:#ffe9b8;display:grid;place-items:center;font-size:11px;font-weight:900;line-height:1;border-radius:3px;transform:rotate(6deg);outline:1px solid #ffe9b8;outline-offset:-3px}
 .out{font:inherit;font-size:14px;padding:8px 16px;border-radius:20px;color:var(--cream);background:rgba(255,255,255,.12);border:1px solid rgba(232,194,106,.5);cursor:pointer}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
-.tabs button{font:inherit;font-size:15px;font-weight:700;padding:11px 0;border:0;border-radius:12px;background:none;color:var(--cream);cursor:pointer;transition:.2s}
+
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px}
+.tabs button{font:inherit;font-size:13px;font-weight:700;padding:10px 0;border:0;border-radius:10px;background:none;color:var(--cream);cursor:pointer;transition:.2s;white-space:nowrap}
 .tabs button.on{color:#3a2200;background:linear-gradient(135deg,#ffe49a,#e8b04a);box-shadow:0 0 16px rgba(255,200,90,.45)}
 
 .pane{display:none;margin-top:14px;padding:18px 16px;animation:up .4s ease both}
@@ -124,13 +108,14 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
 .nv{width:40px;height:38px;border-radius:10px;border:1px solid rgba(232,194,106,.4);background:rgba(255,255,255,.07);color:var(--gold);font-size:18px;cursor:pointer}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
 .wd{font-size:13px;color:var(--mut);padding:4px 0}
-.d{aspect-ratio:1;border-radius:10px;border:1px solid rgba(232,194,106,.18);background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:700;cursor:pointer;line-height:1.15}
+.d{aspect-ratio:1;border-radius:10px;border:1px solid rgba(232,194,106,.18);background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:700;cursor:pointer;line-height:1.15;position:relative}
 .d small{font-size:10px;font-weight:600;opacity:.9}
 .d.today{outline:2px solid var(--gold);box-shadow:0 0 14px rgba(232,194,106,.6)}
 .d.sel{outline:2px solid var(--jade)}
 .d.m1{background:var(--m1)}.d.m2{background:var(--m2)}.d.m3{background:var(--m3)}
 .d.m4{background:var(--m4)}.d.m5{background:var(--m5)}.d.m6{background:var(--m6)}
 .d[class*=" m"]{color:#06222b;border-color:transparent}
+.d .dot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#ffe49a}
 .lg{display:flex;flex-wrap:wrap;gap:8px 14px;margin:14px 0 4px;font-size:13px;color:var(--mut)}
 .lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
@@ -179,7 +164,18 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
 .rw b{color:var(--gold)}
 .foot{text-align:center;margin-top:22px;font-size:13px;letter-spacing:4px;color:var(--gold);opacity:.8}
 
-/* ===== 弹窗 ===== */
+/* 底部导航 */
+#bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;justify-content:center;pointer-events:none}
+#bottomNav .nav-inner{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(7,21,51,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid rgba(232,194,106,.35);pointer-events:auto;padding-bottom:env(safe-area-inset-bottom,0)}
+#bottomNav button{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+#bottomNav button .ic{font-size:18px}
+#bottomNav button.on{color:var(--gold);font-weight:700}
+
+/* 悬浮吐槽 */
+#floatComplaint{position:fixed;right:16px;bottom:84px;z-index:36;width:56px;height:56px;border-radius:50%;border:1px solid #fff3c0;background:linear-gradient(135deg,#ffe49a,#e8b04a);color:#3a2200;font-size:22px;display:grid;place-items:center;box-shadow:0 8px 24px rgba(255,200,90,.45),0 3px 0 #a8741f;cursor:pointer}
+#floatComplaint:active{transform:translateY(2px)}
+
+/* 弹窗 */
 .modal{position:fixed;inset:0;background:rgba(2,10,25,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 .modal.hidden{display:none!important}
 .modal-card{width:100%;max-width:430px;padding:20px;border-radius:16px;position:relative;max-height:90vh;overflow-y:auto}
@@ -201,6 +197,27 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
 .modal-actions{display:flex;gap:8px;margin-top:14px}
 .modal-actions .btn{flex:1}
 .modal-actions .danger{padding:0 18px}
+
+/* 日记 */
+.subtabs{display:flex;gap:8px;margin-bottom:12px}
+.subtabs button{flex:1;height:40px;border-radius:12px;border:1px solid rgba(232,194,106,.3);background:rgba(255,255,255,.05);color:var(--mut);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.subtabs button.on{background:linear-gradient(135deg,#ffe49a,#e8b04a);color:#3a2200;border-color:#fff3c0}
+.mood-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.mood-btn{flex:1;min-width:56px;height:48px;border-radius:12px;border:1px solid rgba(232,194,106,.3);background:rgba(255,255,255,.05);font-size:22px;cursor:pointer;display:grid;place-items:center}
+.mood-btn.on{border-color:var(--jade);background:rgba(95,227,192,.16);box-shadow:0 0 12px rgba(95,227,192,.35)}
+.autosave-hint{font-size:12px;color:var(--mut);text-align:right;min-height:16px;margin-top:4px}
+.entry-card{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(232,194,106,.2);margin-bottom:8px;cursor:pointer}
+.entry-card .date{font-size:13px;color:var(--gold);font-weight:700}
+.entry-card .mood{font-size:20px;margin-right:4px}
+.entry-card .txt{font-size:14px;color:var(--cream);margin-top:4px;line-height:1.5;word-break:break-word}
+.complaint-item{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(232,194,106,.18);margin-bottom:8px}
+.complaint-item .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-bottom:4px}
+.complaint-item .body{font-size:15px;color:var(--cream);word-break:break-word}
+.complaint-actions{display:flex;gap:8px;margin-top:6px}
+.complaint-actions button{font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid rgba(232,194,106,.3);background:rgba(255,255,255,.06);color:var(--gold);cursor:pointer}
+.emoji-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.emoji-btn{width:44px;height:44px;border-radius:10px;border:1px solid rgba(232,194,106,.3);background:rgba(255,255,255,.05);font-size:22px;cursor:pointer;display:grid;place-items:center}
+.emoji-btn.on{border-color:var(--jade);background:rgba(95,227,192,.16)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -208,14 +225,12 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
 
 <div id="toastContainer"></div>
 
-<!-- ================= 登录页 ================= -->
+<!-- 登录页 -->
 <div id="authScreen">
   <div class="bg">
   <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
    <defs>
-    <linearGradient id="L-sky" x1="0" y1="0" x2="0" y2="1">
-     <stop offset="0" stop-color="#071533"/><stop offset=".45" stop-color="#143a7a"/><stop offset=".68" stop-color="#2a8fa6"/><stop offset=".8" stop-color="#f4d27a"/><stop offset="1" stop-color="#f4d27a"/>
-    </linearGradient>
+    <linearGradient id="L-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071533"/><stop offset=".45" stop-color="#143a7a"/><stop offset=".68" stop-color="#2a8fa6"/><stop offset=".8" stop-color="#f4d27a"/><stop offset="1" stop-color="#f4d27a"/></linearGradient>
     <linearGradient id="L-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8fc9"/><stop offset="1" stop-color="#6fcfc0" stop-opacity=".6"/></linearGradient>
     <linearGradient id="L-m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5d9b"/><stop offset="1" stop-color="#2fb59a"/></linearGradient>
     <linearGradient id="L-m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a5c"/><stop offset="1" stop-color="#14705f"/></linearGradient>
@@ -261,24 +276,19 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
    <path d="M0 800V765Q60 745 130 772V800ZM260 800V780Q330 755 400 768V800Z" fill="#06182f"/>
   </svg>
   </div>
-
   <i class="lantern l1"></i><i class="lantern l2"></i><i class="lantern l3"></i><i class="lantern l4"></i>
-
   <div class="wrap">
    <div class="card">
     <div class="seal">奋<br>斗</div>
     <h1>奋斗吧！小牛马！</h1>
     <p class="sub">登录后数据云端保存，多设备同步</p>
-
     <label for="authEmail">邮箱</label>
     <div class="field"><input id="authEmail" type="email" placeholder="请输入邮箱" autocomplete="email"></div>
-
     <label for="authPassword">密码</label>
     <div class="field">
      <input id="authPassword" type="password" placeholder="请输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()">
      <button class="eye" type="button" aria-label="显示或隐藏密码" onclick="var p=document.getElementById('authPassword');p.type=p.type==='password'?'text':'password'">👁</button>
     </div>
-
     <button class="btn" type="button" onclick="signIn()">登 录</button>
     <p class="alt">初来乍到？<button type="button" onclick="signUp()">立即注册</button></p>
     <p class="tip">🏮 首次注册如开启邮箱验证，请到邮箱点确认后再登录。</p>
@@ -287,7 +297,7 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
   </div>
 </div>
 
-<!-- ================= 内部页面 ================= -->
+<!-- 内部页面 -->
 <div id="appScreen" class="hidden">
   <div class="bg">
   <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -320,13 +330,14 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
     </div>
     <div class="tabs" id="tabs">
      <button data-t="cal" class="on">📅 日曆</button>
-     <button data-t="pay">💰 薪資</button>
+     <button data-t="money">💳 記賬</button>
+     <button data-t="diary">📔 日記</button>
      <button data-t="rep">📈 月報</button>
      <button data-t="set">⚙️ 設定</button>
     </div>
    </div>
 
-   <!-- 日曆 -->
+   <!-- 日历 -->
    <section class="g pane on" id="cal">
     <div class="mh"><button class="nv" onclick="changeMonth(-1)">‹</button><span id="ym"></span><button class="nv" onclick="changeMonth(1)">›</button></div>
     <div class="cal" id="grid"></div>
@@ -334,34 +345,56 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
     <div class="box"><h3>本月統計<span class="chip" id="net1"></span></h3><div class="six" id="six1"></div></div>
    </section>
 
-   <!-- 薪資 -->
-   <section class="g pane" id="pay">
-    <h2>💰 薪資生活滿意度<b id="score">0<small>/100</small></b></h2>
-    <div class="two" style="margin-top:0">
-      <div class="box"><div class="lb">月收入</div><div class="v" id="inc">0</div></div>
-      <div class="box"><div class="lb">可支配</div><div class="v" id="free">0</div></div>
-    </div>
-    <div class="box">
-      <h3>固定開銷（3～5 項）<span class="chip" id="fs">0/50</span></h3>
-      <div id="fixed"></div>
-      <div class="add">
-        <input id="fn" placeholder="名稱">
-        <input id="fa" type="number" inputmode="decimal" placeholder="金額">
-        <button class="btn jade" data-add="fixed">添加</button>
-      </div>
-    </div>
-    <div class="box">
-      <h3>想要需求（3～5 項）<span class="chip" id="ws">0/50</span></h3>
-      <div id="want"></div>
-      <div class="add">
-        <input id="wn" placeholder="名稱">
-        <input id="wa" type="number" inputmode="decimal" placeholder="金額">
-        <button class="btn jade" data-add="want">添加</button>
-      </div>
+   <!-- 记账占位 -->
+   <section class="g pane" id="money">
+    <h2>💳 記賬</h2>
+    <div class="box" style="text-align:center;padding:36px 16px">
+      <p style="font-size:18px;color:var(--gold);font-weight:700">記賬功能開發中</p>
+      <p class="lb" style="margin-top:8px">下一步将支持收入、支出、分类和月结余。</p>
     </div>
    </section>
 
-   <!-- 月報 -->
+   <!-- 日记 + 吐槽 -->
+   <section class="g pane" id="diary">
+    <h2>📔 日記 · 吐槽</h2>
+    <div class="subtabs">
+      <button id="subDiaryBtn" class="on" onclick="switchDiarySub('diary')">日記</button>
+      <button id="subComplaintBtn" onclick="switchDiarySub('complaint')">吐槽</button>
+    </div>
+
+    <div id="diarySub">
+      <div class="box" style="margin-top:0">
+        <h3>寫今天的日記</h3>
+        <div class="lb">日期（可补写过去）</div>
+        <input id="journalDate" type="date" onchange="openJournalByDate(this.value)" style="margin-top:6px">
+        <div class="lb" style="margin-top:10px">心情</div>
+        <div class="mood-row" id="moodRow"></div>
+        <div class="lb">日記內容（可只选 emoji，不写文字）</div>
+        <textarea id="journalContent" rows="4" placeholder="今天怎么样？写一句也行…" oninput="scheduleAutoSave()" onblur="flushSave()"></textarea>
+        <div class="autosave-hint" id="autoSaveHint"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn jade" onclick="saveJournal(true)">保存</button>
+          <button type="button" class="danger" onclick="deleteJournal()">刪除</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>當天吐槽 <span class="chip" id="dayComplaintCount">0</span></h3>
+        <div id="dayComplaintList" class="lb">這天還沒有吐槽。</div>
+      </div>
+
+      <div class="box">
+        <h3>日記列表</h3>
+        <div id="journalList"></div>
+      </div>
+    </div>
+
+    <div id="complaintSub" class="hidden">
+      <div id="complaintTimeline"></div>
+    </div>
+   </section>
+
+   <!-- 月报 -->
    <section class="g pane" id="rep">
     <h2>📈 本月報告</h2>
     <div class="box" style="margin-top:0"><div class="lb">薪資滿意度</div><div class="big" id="big">0<small>/100</small></div><div class="lb" style="margin-top:8px" id="bd"></div></div>
@@ -373,7 +406,7 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
     <div class="box rw" id="eventsRep"></div>
    </section>
 
-   <!-- 設定 -->
+   <!-- 设置 -->
    <section class="g pane" id="set">
     <h2>⚙️ 設定</h2>
     <div class="set">
@@ -392,21 +425,30 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
    <p class="foot">山河远阔 · 马到成功</p>
   </div>
 
+  <!-- 底部导航 -->
+  <div id="bottomNav">
+    <div class="nav-inner">
+      <button data-nav="cal" class="on"><span class="ic">📅</span>日曆</button>
+      <button data-nav="money"><span class="ic">💳</span>記賬</button>
+      <button data-nav="diary"><span class="ic">📔</span>日記</button>
+      <button data-nav="rep"><span class="ic">📈</span>月報</button>
+      <button data-nav="set"><span class="ic">⚙️</span>設定</button>
+    </div>
+  </div>
+
+  <!-- 悬浮吐槽 -->
+  <button id="floatComplaint" title="吐槽一下" onclick="openComplaintModal()">💬</button>
+
   <!-- 打卡弹窗 -->
   <div id="dayModal" class="modal hidden">
    <div class="modal-card g">
-    <div class="modal-head">
-      <h3 id="modalDate"></h3>
-      <button class="close-x" onclick="closeDayModal()">×</button>
-    </div>
-
+    <div class="modal-head"><h3 id="modalDate"></h3><button class="close-x" onclick="closeDayModal()">×</button></div>
     <label class="sec-label">上班狀態</label>
     <div class="seg">
       <button type="button" class="seg-btn stBtn" data-status="work">上班</button>
       <button type="button" class="seg-btn stBtn" data-status="leave">請假</button>
       <button type="button" class="seg-btn stBtn" data-status="rest">休息</button>
     </div>
-
     <div id="overtimeBlock">
       <label class="sec-label">加班</label>
       <div class="seg">
@@ -417,38 +459,25 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
       <input id="otHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="加班時數（小時）" oninput="updatePreview()">
       <div class="lb" style="margin-top:6px;font-size:12px">無薪每小時 -1（單日封頂 -3）；有薪每小時 -0.5（封頂 -1.5）。</div>
     </div>
-
     <div id="eventBlock">
       <label class="sec-label" style="color:var(--jade)">獎勵事件（+）</label>
       <div class="mini-row">
         <select id="rewardTag"></select>
-        <select id="rewardLevel" style="max-width:96px">
-          <option value="1">小 +1</option>
-          <option value="2">中 +2</option>
-          <option value="3">大 +3</option>
-        </select>
+        <select id="rewardLevel" style="max-width:96px"><option value="1">小 +1</option><option value="2">中 +2</option><option value="3">大 +3</option></select>
         <button type="button" style="background:linear-gradient(135deg,#8ff3d6,#2fb59a);color:#04302a" onclick="addEvent('reward')">＋</button>
       </div>
       <div id="rewardList"></div>
-
       <label class="sec-label" style="color:#ff9aa0">壓榨事件（−）</label>
       <div class="mini-row">
         <select id="pressureTag"></select>
-        <select id="pressureLevel" style="max-width:96px">
-          <option value="1">輕 -1</option>
-          <option value="2">中 -2</option>
-          <option value="3">重 -3</option>
-        </select>
+        <select id="pressureLevel" style="max-width:96px"><option value="1">輕 -1</option><option value="2">中 -2</option><option value="3">重 -3</option></select>
         <button type="button" style="background:linear-gradient(135deg,#ffb3b8,#e5484d);color:#2a0404" onclick="addEvent('pressure')">＋</button>
       </div>
       <div id="pressureList"></div>
     </div>
-
     <label class="sec-label">備註</label>
     <textarea id="modalNote" rows="2" placeholder="記錄今日發生的事..."></textarea>
-
     <div id="modalNetPreview" class="preview">淨值：—</div>
-
     <div class="modal-actions">
       <button type="button" class="btn jade" onclick="saveDayModal()">儲存</button>
       <button type="button" class="danger" onclick="deleteDayRecord()">刪除</button>
@@ -456,7 +485,21 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
    </div>
   </div>
 
-  <!-- 初次引導 -->
+  <!-- 吐槽弹窗 -->
+  <div id="complaintModal" class="modal hidden">
+   <div class="modal-card g">
+    <div class="modal-head"><h3>吐槽一下</h3><button class="close-x" onclick="closeComplaintModal()">×</button></div>
+    <p class="lb" style="margin-bottom:8px">默认记在今天，不能改日期。可只发 emoji 或只写文字。</p>
+    <div class="emoji-row" id="complaintEmojiRow"></div>
+    <textarea id="complaintContent" rows="3" placeholder="想吐槽什么？"></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="saveComplaint()">保存</button>
+      <button type="button" class="ghost" style="flex:0 0 auto;padding:0 18px" onclick="closeComplaintModal()">取消</button>
+    </div>
+   </div>
+  </div>
+
+  <!-- 初次引导 -->
   <div id="onboardingModal" class="modal hidden">
    <div class="modal-card g">
     <div class="modal-head"><h3>欢迎使用，先做基础设置</h3></div>
@@ -465,13 +508,11 @@ h2 b small{font-size:13px;color:var(--mut);font-weight:400}
     <input id="obWorkName" placeholder="例如：小牛马">
     <label class="sec-label">税后平均月收入</label>
     <input id="obIncome" type="number" inputmode="decimal" placeholder="例如：3000">
-    <div class="modal-actions">
-      <button type="button" class="btn" onclick="saveOnboarding()">保存并去添加开销</button>
-    </div>
+    <div class="modal-actions"><button type="button" class="btn" onclick="saveOnboarding()">保存并去添加开销</button></div>
    </div>
   </div>
 
-  <!-- 每月薪資確認 -->
+  <!-- 每月薪资确认 -->
   <div id="salaryConfirmModal" class="modal hidden">
    <div class="modal-card g">
     <div class="modal-head"><h3>本月薪资有变化吗？</h3></div>
@@ -494,6 +535,8 @@ const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const REWARD_TAGS = ['奶茶/餐補','公開表揚','小額獎金','大額獎金','調休/彈性','學習機會','其他'];
 const PRESSURE_TAGS = ['臨時加急','甩鍋','職責外任務','無薪加班','週末消息','克扣福利','PUA/辱罵','其他'];
+const MOOD_EMOJIS = ['😄','🙂','😐','😮‍💨','😭'];
+const COMPLAINT_EMOJIS = ['😤','😮‍💨','🙃','😭','🤡','🥲'];
 const MOOD = [
   { key:'excellent', name:'非常好', cls:'m1' },
   { key:'good', name:'好', cls:'m2' },
@@ -507,14 +550,19 @@ const LEVEL_CLASS = { excellent:'m1', good:'m2', normal:'m3', unhappy:'m4', very
 const LEVEL_INDEX = { excellent:0, good:1, normal:2, unhappy:3, very_unhappy:4, leave:5 };
 
 let user = null;
-let state = { settings:{}, budget:{ fixed:[], want:[] }, records:{} };
+let state = { settings:{}, budget:{ fixed:[], want:[] }, records:{}, journals:{}, complaints:[] };
 let currentYear = new Date().getFullYear();
 let currentMonth = new Date().getMonth();
 let modalDateStr = null, modalStatus='work', modalOT='none';
 let modalRewards = [], modalPressures = [];
 let bootChecked = false;
 
-/* ===== 工具 ===== */
+let currentJournalDate = todayStr();
+let currentJournalMood = '';
+let saveTimer = null;
+let editingComplaintId = null;
+let selectedComplaintEmoji = '';
+
 function esc(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function round1(n){ return Math.round(n*10)/10; }
 function fmt(n){ if(n===null||n===undefined) return ''; return (n>0?'+':'')+round1(n); }
@@ -532,7 +580,6 @@ function showToast(msg, type='success'){
   setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(), 320); }, 2400);
 }
 
-/* ===== 登入/註冊 ===== */
 async function signUp(){
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
@@ -549,10 +596,7 @@ async function signIn(){
   if(error) return showToast(error.message,'error');
   showToast('登入成功');
 }
-async function signOut(){
-  await db.auth.signOut();
-  location.reload();
-}
+async function signOut(){ await db.auth.signOut(); location.reload(); }
 
 db.auth.onAuthStateChange(async (_event, session)=>{
   user = session?.user || null;
@@ -573,12 +617,10 @@ db.auth.onAuthStateChange(async (_event, session)=>{
   }
 });
 
-/* ===== 載入資料 ===== */
 async function loadAll(){
   const { data: s } = await db.from('user_settings').select('*').eq('user_id', user.id).maybeSingle();
-  if(s){
-    state.settings = s;
-  } else {
+  if(s) state.settings = s;
+  else {
     const def = { user_id:user.id, work_name:'我的工作', monthly_income:0, savings_initial:0, backfill_days:7, track_buffer:true };
     await db.from('user_settings').insert(def);
     state.settings = Object.assign({ last_salary_confirm_month:null }, def);
@@ -591,20 +633,28 @@ async function loadAll(){
   const { data: recs } = await db.from('daily_records').select('*').eq('user_id', user.id);
   state.records = {};
   (recs||[]).forEach(r=>{ state.records[r.date] = Object.assign({}, r, { rewards:[], pressures:[] }); });
-
   const byId = {};
   Object.values(state.records).forEach(r=>{ byId[r.id] = r; });
-
   const { data: evs } = await db.from('daily_events').select('*').eq('user_id', user.id);
   (evs||[]).forEach(e=>{
     const rec = byId[e.daily_record_id];
-    if(rec){
-      if(e.event_type==='reward') rec.rewards.push(e);
-      else rec.pressures.push(e);
-    }
+    if(rec){ if(e.event_type==='reward') rec.rewards.push(e); else rec.pressures.push(e); }
   });
 
+  // 日记
+  const { data: js } = await db.from('journal_entries').select('*').eq('user_id', user.id);
+  state.journals = {};
+  (js||[]).forEach(j=>{ state.journals[j.date] = j; });
+
+  // 吐槽
+  const { data: cs } = await db.from('complaints').select('*').eq('user_id', user.id).order('created_at', { ascending:false });
+  state.complaints = cs || [];
+
   renderAll();
+  loadJournalForDate(currentJournalDate);
+  renderComplaintTimeline();
+  renderDayComplaints(currentJournalDate);
+  renderJournalList();
 }
 
 function renderAll(){
@@ -615,21 +665,12 @@ function renderAll(){
   fillSettings();
 }
 
-/* ===== 初次引導 + 每月薪資確認 ===== */
 async function checkOnboardingAndMonthly(){
   const income = +state.settings.monthly_income || 0;
-  if(income <= 0){
-    showOnboardingModal();
-    return;
-  }
-  if(state.budget.fixed.length === 0){
-    // 已填收入但還沒加固定開銷：不重複彈初次引導
-    return;
-  }
+  if(income <= 0){ showOnboardingModal(); return; }
+  if(state.budget.fixed.length === 0) return;
   const ym = currentYM();
-  if(state.settings.last_salary_confirm_month !== ym){
-    showSalaryConfirmModal(ym);
-  }
+  if(state.settings.last_salary_confirm_month !== ym) showSalaryConfirmModal(ym);
 }
 
 function showOnboardingModal(){
@@ -637,26 +678,19 @@ function showOnboardingModal(){
   document.getElementById('obIncome').value = state.settings.monthly_income || '';
   document.getElementById('onboardingModal').classList.remove('hidden');
 }
-
 async function saveOnboarding(){
   const workName = document.getElementById('obWorkName').value.trim() || '我的工作';
   const income = +document.getElementById('obIncome').value || 0;
   if(income <= 0) return showToast('請輸入月收入','error');
-
-  const ym = currentYM();
   const { error } = await db.from('user_settings').update({
-    work_name: workName,
-    monthly_income: income,
-    last_salary_confirm_month: ym
+    work_name: workName, monthly_income: income, last_salary_confirm_month: currentYM()
   }).eq('user_id', user.id);
   if(error) return showToast(error.message,'error');
-
   document.getElementById('onboardingModal').classList.add('hidden');
   await loadAll();
   switchTab('pay');
   showToast('請添加固定開銷和想要需求');
 }
-
 function showSalaryConfirmModal(ym){
   document.getElementById('prevIncomeText').textContent = state.settings.monthly_income || 0;
   document.getElementById('newIncomeInput').value = state.settings.monthly_income || 0;
@@ -664,28 +698,23 @@ function showSalaryConfirmModal(ym){
   m.dataset.ym = ym;
   m.classList.remove('hidden');
 }
-
 async function confirmSalaryKeep(){
   const ym = document.getElementById('salaryConfirmModal').dataset.ym;
   await db.from('user_settings').update({ last_salary_confirm_month: ym }).eq('user_id', user.id);
   document.getElementById('salaryConfirmModal').classList.add('hidden');
   await loadAll();
 }
-
 async function confirmSalaryUpdate(){
   const ym = document.getElementById('salaryConfirmModal').dataset.ym;
   const newIncome = +document.getElementById('newIncomeInput').value || 0;
   if(newIncome <= 0) return showToast('請輸入月收入','error');
-  await db.from('user_settings').update({
-    monthly_income: newIncome,
-    last_salary_confirm_month: ym
-  }).eq('user_id', user.id);
+  await db.from('user_settings').update({ monthly_income: newIncome, last_salary_confirm_month: ym }).eq('user_id', user.id);
   document.getElementById('salaryConfirmModal').classList.add('hidden');
   await loadAll();
   showToast('薪資已更新');
 }
 
-/* ===== 計分 ===== */
+/* ===== 计分 ===== */
 function calcSalary(){
   const income = +state.settings.monthly_income || 0;
   const fixedTotal = state.budget.fixed.reduce((s,i)=>s+(+i.amount||0),0);
@@ -693,14 +722,8 @@ function calcSalary(){
   const fixedScore = fixedTotal>0 ? Math.min(1, income/fixedTotal)*50 : 0;
   const disposable = income - fixedTotal;
   const wantScore = wantTotal>0 ? Math.min(1, Math.max(0,disposable)/wantTotal)*50 : 0;
-  return {
-    income, fixedTotal, wantTotal, disposable,
-    fixedScore: round1(fixedScore),
-    wantScore: round1(wantScore),
-    total: round1(fixedScore + wantScore)
-  };
+  return { income, fixedTotal, wantTotal, disposable, fixedScore: round1(fixedScore), wantScore: round1(wantScore), total: round1(fixedScore + wantScore) };
 }
-
 function calcDayNet(rec){
   if(!rec) return null;
   if(rec.work_status==='leave' || rec.work_status==='rest') return 0;
@@ -711,7 +734,6 @@ function calcDayNet(rec){
   (rec.pressures||[]).forEach(p=>net += +p.score||0);
   return round1(net);
 }
-
 function getLevel(rec){
   if(!rec) return null;
   if(rec.work_status==='leave' || rec.work_status==='rest') return 'leave';
@@ -722,8 +744,6 @@ function getLevel(rec){
   if(net >= -3) return 'unhappy';
   return 'very_unhappy';
 }
-
-/* ===== 月份統計 ===== */
 function getMonthStats(){
   const prefix = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}`;
   const counts = [0,0,0,0,0,0];
@@ -742,51 +762,44 @@ function getMonthStats(){
   });
   return { counts, net: round1(net), unpaidH, paidH, rc, pc, rTags, pTags };
 }
-
 function topTags(obj){
   return Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(k)}×${v}`).join('、') || '—';
 }
 
-/* ===== 渲染 ===== */
 function renderHeader(){
   document.getElementById('appWorkName').textContent = state.settings.work_name || '我的工作';
   const stats = getMonthStats();
   document.getElementById('appSub').textContent = `月薪 ${state.settings.monthly_income||0} · 本月淨值 ${fmt(stats.net)}`;
 }
-
 function renderSix(el, counts){
   el.innerHTML = MOOD.map((m,i)=>`<div class="${m.cls}">${m.name}<b>${counts[i]}</b></div>`).join('');
 }
-
 function renderCalendar(){
   renderHeader();
   document.getElementById('ym').textContent = `${currentYear}年${currentMonth+1}月`;
   const firstDay = new Date(currentYear, currentMonth, 1).getDay();
   const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
   const today = todayStr();
-
   let h = ['日','一','二','三','四','五','六'].map(w=>`<div class="wd">${w}</div>`).join('');
   for(let i=0;i<firstDay;i++) h += '<div></div>';
-
   for(let d=1; d<=daysInMonth; d++){
     const key = dateKey(currentYear, currentMonth, d);
     const rec = state.records[key];
     const lv = rec ? getLevel(rec) : null;
     const net = rec ? calcDayNet(rec) : null;
+    const hasJournal = !!state.journals[key];
+    const hasComplaint = state.complaints.some(c=>c.date===key);
     let cls = 'd';
     if(lv) cls += ' ' + LEVEL_CLASS[lv];
     if(key === today) cls += ' today';
-    h += `<div class="${cls}" data-key="${key}">${d}${rec?`<small>${fmt(net)}</small>`:''}</div>`;
+    h += `<div class="${cls}" data-key="${key}">${d}${rec?`<small>${fmt(net)}</small>`:''}${(hasJournal||hasComplaint)?'<span class="dot"></span>':''}</div>`;
   }
   document.getElementById('grid').innerHTML = h;
-
   document.getElementById('lg').innerHTML = MOOD.map(m=>`<span><i style="background:var(--${m.cls})"></i>${m.name}</span>`).join('');
-
   const stats = getMonthStats();
   document.getElementById('net1').textContent = '淨值 ' + fmt(stats.net);
   renderSix(document.getElementById('six1'), stats.counts);
 }
-
 function renderSalary(){
   const s = calcSalary();
   document.getElementById('score').innerHTML = `${s.total}<small>/100</small>`;
@@ -797,13 +810,9 @@ function renderSalary(){
   renderBudgetList('fixed', state.budget.fixed);
   renderBudgetList('want', state.budget.want);
 }
-
 function renderBudgetList(type, items){
   const el = document.getElementById(type==='fixed' ? 'fixed' : 'want');
-  if(!items.length){
-    el.innerHTML = '<div class="empty">尚未添加</div>';
-    return;
-  }
+  if(!items.length){ el.innerHTML = '<div class="empty">尚未添加</div>'; return; }
   el.innerHTML = items.map(item=>{
     const checked = item.checked !== false;
     return `<div class="row">
@@ -814,26 +823,18 @@ function renderBudgetList(type, items){
     </div>`;
   }).join('');
 }
-
 function renderReport(){
   const s = calcSalary();
   const stats = getMonthStats();
   document.getElementById('big').innerHTML = `${s.total}<small>/100</small>`;
   document.getElementById('bd').textContent = `固定 ${s.fixedScore}/50 · 想要 ${s.wantScore}/50`;
-
   const netEl = document.getElementById('net2');
   netEl.textContent = fmt(stats.net);
   netEl.className = 'v ' + (stats.net >= 0 ? 'pos' : 'neg');
-
   document.getElementById('otStat').textContent = `${stats.unpaidH}h / ${stats.paidH}h`;
   renderSix(document.getElementById('six2'), stats.counts);
-
-  document.getElementById('eventsRep').innerHTML = `
-    <b>獎勵：</b>${stats.rc} 次 · ${topTags(stats.rTags)}<br>
-    <b>壓榨：</b>${stats.pc} 次 · ${topTags(stats.pTags)}
-  `;
+  document.getElementById('eventsRep').innerHTML = `<b>獎勵：</b>${stats.rc} 次 · ${topTags(stats.rTags)}<br><b>壓榨：</b>${stats.pc} 次 · ${topTags(stats.pTags)}`;
 }
-
 function fillSettings(){
   document.getElementById('nm').value = state.settings.work_name || '';
   document.getElementById('sal').value = state.settings.monthly_income || '';
@@ -841,23 +842,28 @@ function fillSettings(){
   document.getElementById('bk').value = String(state.settings.backfill_days || 7);
 }
 
-/* ===== 分頁切換 ===== */
 function switchTab(id){
-  document.querySelectorAll('#tabs button').forEach(b=>{
-    b.classList.toggle('on', b.dataset.t === id);
-  });
-  document.querySelectorAll('.pane').forEach(p=>{
-    p.classList.toggle('on', p.id === id);
-  });
+  if(id === 'pay'){
+    // 兼容旧调用
+    const btn = document.querySelector('#tabs button[data-t="cal"]');
+    if(btn) btn.click();
+    return;
+  }
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t === id));
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on', b.dataset.nav === id));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on', p.id === id));
   if(id==='cal') renderCalendar();
-  if(id==='pay') renderSalary();
+  if(id==='diary'){ renderJournalList(); renderComplaintTimeline(); renderDayComplaints(currentJournalDate); }
   if(id==='rep') renderReport();
   if(id==='set') fillSettings();
 }
-
 document.getElementById('tabs').addEventListener('click', e=>{
   const btn = e.target.closest('button[data-t]');
   if(btn) switchTab(btn.dataset.t);
+});
+document.getElementById('bottomNav').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-nav]');
+  if(btn) switchTab(btn.dataset.nav);
 });
 
 function changeMonth(delta){
@@ -868,7 +874,6 @@ function changeMonth(delta){
   if(document.getElementById('rep').classList.contains('on')) renderReport();
 }
 
-/* ===== 預算項目 ===== */
 async function addBudgetItem(type){
   const nameEl = document.getElementById(type==='fixed' ? 'fn' : 'wn');
   const amtEl = document.getElementById(type==='fixed' ? 'fa' : 'wa');
@@ -877,51 +882,30 @@ async function addBudgetItem(type){
   if(!name) return showToast('請輸入名稱','error');
   if(!(amount > 0)) return showToast('請輸入金額','error');
   if(state.budget[type].length >= 5) return showToast('最多 5 項','error');
-
-  const { error } = await db.from('budget_items').insert({
-    user_id: user.id, type, name, amount, checked: true
-  });
+  const { error } = await db.from('budget_items').insert({ user_id: user.id, type, name, amount, checked: true });
   if(error) return showToast(error.message,'error');
-
-  nameEl.value = '';
-  amtEl.value = '';
-  await loadAll();
-  switchTab('pay');
+  nameEl.value = ''; amtEl.value = '';
+  await loadAll(); switchTab('pay');
 }
-
 async function removeBudgetItem(type, id){
   const { error } = await db.from('budget_items').delete().eq('id', id).eq('user_id', user.id);
   if(error) return showToast(error.message,'error');
-  await loadAll();
-  switchTab('pay');
+  await loadAll(); switchTab('pay');
 }
-
 async function toggleBudgetCheck(type, id, current){
   const { error } = await db.from('budget_items').update({ checked: !current }).eq('id', id).eq('user_id', user.id);
   if(error) return showToast(error.message,'error');
-  await loadAll();
-  switchTab('pay');
+  await loadAll(); switchTab('pay');
 }
-
 document.addEventListener('click', async e=>{
   const addBtn = e.target.closest('[data-add]');
   if(addBtn){ addBudgetItem(addBtn.dataset.add); return; }
-
   const delBtn = e.target.closest('[data-del]');
-  if(delBtn){
-    const [type, id] = delBtn.dataset.del.split(':');
-    removeBudgetItem(type, id);
-    return;
-  }
-
+  if(delBtn){ const [type,id] = delBtn.dataset.del.split(':'); removeBudgetItem(type,id); return; }
   const ckBtn = e.target.closest('[data-ck]');
-  if(ckBtn){
-    const [type, id, current] = ckBtn.dataset.ck.split(':');
-    toggleBudgetCheck(type, id, current === 'true');
-  }
+  if(ckBtn){ const [type,id,current] = ckBtn.dataset.ck.split(':'); toggleBudgetCheck(type,id,current==='true'); }
 });
 
-/* ===== 日曆點擊 / 打卡彈窗 ===== */
 document.getElementById('grid').addEventListener('click', e=>{
   const cell = e.target.closest('[data-key]');
   if(cell) openDayModal(cell.dataset.key);
@@ -933,151 +917,72 @@ function openDayModal(key){
   const diff = Math.floor((new Date(today) - new Date(key)) / 86400000);
   const limit = +state.settings.backfill_days || 7;
   if(diff > limit){ showToast(`只能補簽最近 ${limit} 天`,'error'); return; }
-
   modalDateStr = key;
   const rec = state.records[key];
   modalStatus = rec?.work_status || 'work';
   modalOT = rec?.overtime_type || 'none';
   modalRewards = rec?.rewards ? JSON.parse(JSON.stringify(rec.rewards)) : [];
   modalPressures = rec?.pressures ? JSON.parse(JSON.stringify(rec.pressures)) : [];
-
   document.getElementById('modalDate').textContent = key + (key===today ? '（今天）' : '（補簽）');
   document.getElementById('otHours').value = rec?.overtime_hours || '';
   document.getElementById('modalNote').value = rec?.note || '';
-
   document.getElementById('rewardTag').innerHTML = REWARD_TAGS.map(t=>`<option>${esc(t)}</option>`).join('');
   document.getElementById('pressureTag').innerHTML = PRESSURE_TAGS.map(t=>`<option>${esc(t)}</option>`).join('');
-
-  syncStatusUI();
-  syncOTUI();
-  renderEventLists();
-  updatePreview();
+  syncStatusUI(); syncOTUI(); renderEventLists(); updatePreview();
   document.getElementById('dayModal').classList.remove('hidden');
 }
-
-function closeDayModal(){
-  document.getElementById('dayModal').classList.add('hidden');
-  modalDateStr = null;
-}
-
+function closeDayModal(){ document.getElementById('dayModal').classList.add('hidden'); modalDateStr = null; }
 function syncStatusUI(){
-  document.querySelectorAll('.stBtn').forEach(b=>{
-    b.classList.toggle('on', b.dataset.status === modalStatus);
-  });
+  document.querySelectorAll('.stBtn').forEach(b=>b.classList.toggle('on', b.dataset.status === modalStatus));
   const isWork = modalStatus === 'work';
   document.getElementById('overtimeBlock').style.display = isWork ? 'block' : 'none';
   document.getElementById('eventBlock').style.display = isWork ? 'block' : 'none';
   if(!isWork){ modalOT = 'none'; syncOTUI(); }
 }
-
-function syncOTUI(){
-  document.querySelectorAll('.otBtn').forEach(b=>{
-    b.classList.toggle('on', b.dataset.ot === modalOT);
-  });
-}
-
-document.querySelectorAll('.stBtn').forEach(b=>{
-  b.onclick = ()=>{ modalStatus = b.dataset.status; syncStatusUI(); updatePreview(); };
-});
-document.querySelectorAll('.otBtn').forEach(b=>{
-  b.onclick = ()=>{ modalOT = b.dataset.ot; syncOTUI(); updatePreview(); };
-});
-
+function syncOTUI(){ document.querySelectorAll('.otBtn').forEach(b=>b.classList.toggle('on', b.dataset.ot === modalOT)); }
+document.querySelectorAll('.stBtn').forEach(b=>{ b.onclick = ()=>{ modalStatus = b.dataset.status; syncStatusUI(); updatePreview(); }; });
+document.querySelectorAll('.otBtn').forEach(b=>{ b.onclick = ()=>{ modalOT = b.dataset.ot; syncOTUI(); updatePreview(); }; });
 function addEvent(type){
   const tagEl = document.getElementById(type==='reward' ? 'rewardTag' : 'pressureTag');
   const lvlEl = document.getElementById(type==='reward' ? 'rewardLevel' : 'pressureLevel');
-  const tag = tagEl.value;
-  const lvl = parseInt(lvlEl.value, 10);
+  const tag = tagEl.value; const lvl = parseInt(lvlEl.value,10);
   const score = type==='reward' ? lvl : -lvl;
   const item = { tag, level: String(lvl), score };
-  if(type==='reward') modalRewards.push(item);
-  else modalPressures.push(item);
-  renderEventLists();
-  updatePreview();
+  if(type==='reward') modalRewards.push(item); else modalPressures.push(item);
+  renderEventLists(); updatePreview();
 }
-
 function removeEvent(type, idx){
-  if(type==='reward') modalRewards.splice(idx,1);
-  else modalPressures.splice(idx,1);
-  renderEventLists();
-  updatePreview();
+  if(type==='reward') modalRewards.splice(idx,1); else modalPressures.splice(idx,1);
+  renderEventLists(); updatePreview();
 }
-
 function renderEventLists(){
-  document.getElementById('rewardList').innerHTML = modalRewards.map((r,i)=>`
-    <div class="ev-row reward">
-      <span>${esc(r.tag)} <b>+${r.score}</b></span>
-      <button type="button" onclick="removeEvent('reward',${i})">×</button>
-    </div>`).join('');
-
-  document.getElementById('pressureList').innerHTML = modalPressures.map((p,i)=>`
-    <div class="ev-row pressure">
-      <span>${esc(p.tag)} <b>${p.score}</b></span>
-      <button type="button" onclick="removeEvent('pressure',${i})">×</button>
-    </div>`).join('');
+  document.getElementById('rewardList').innerHTML = modalRewards.map((r,i)=>`<div class="ev-row reward"><span>${esc(r.tag)} <b>+${r.score}</b></span><button type="button" onclick="removeEvent('reward',${i})">×</button></div>`).join('');
+  document.getElementById('pressureList').innerHTML = modalPressures.map((p,i)=>`<div class="ev-row pressure"><span>${esc(p.tag)} <b>${p.score}</b></span><button type="button" onclick="removeEvent('pressure',${i})">×</button></div>`).join('');
 }
-
 function updatePreview(){
-  const temp = {
-    work_status: modalStatus,
-    overtime_type: modalOT,
-    overtime_hours: +document.getElementById('otHours').value || 0,
-    rewards: modalRewards,
-    pressures: modalPressures
-  };
-  const net = calcDayNet(temp);
-  const lv = getLevel(temp);
-  const cls = LEVEL_CLASS[lv] || 'm3';
-  document.getElementById('modalNetPreview').innerHTML =
-    `淨值：<b>${fmt(net)}</b> · 檔位：<b style="color:var(--${cls})">${LEVEL_NAMES[lv]||''}</b>`;
+  const temp = { work_status: modalStatus, overtime_type: modalOT, overtime_hours: +document.getElementById('otHours').value||0, rewards: modalRewards, pressures: modalPressures };
+  const net = calcDayNet(temp); const lv = getLevel(temp); const cls = LEVEL_CLASS[lv]||'m3';
+  document.getElementById('modalNetPreview').innerHTML = `淨值：<b>${fmt(net)}</b> · 檔位：<b style="color:var(--${cls})">${LEVEL_NAMES[lv]||''}</b>`;
 }
-
 async function saveDayModal(){
   if(!modalDateStr) return;
   const hours = +document.getElementById('otHours').value || 0;
   const isLeave = modalStatus === 'leave' || modalStatus === 'rest';
-  if(isLeave){
-    modalOT = 'none';
-    modalRewards = [];
-    modalPressures = [];
-  }
-  const temp = {
-    work_status: modalStatus,
-    overtime_type: modalOT,
-    overtime_hours: isLeave ? 0 : hours,
-    rewards: modalRewards,
-    pressures: modalPressures
-  };
-  const daily_net = calcDayNet(temp);
-  const level = getLevel(temp);
-  const reward_total = modalRewards.reduce((s,r)=>s+ +r.score, 0);
-  const pressure_total = modalPressures.reduce((s,p)=>s+ +p.score, 0);
+  if(isLeave){ modalOT='none'; modalRewards=[]; modalPressures=[]; }
+  const temp = { work_status: modalStatus, overtime_type: modalOT, overtime_hours: isLeave?0:hours, rewards: modalRewards, pressures: modalPressures };
+  const daily_net = calcDayNet(temp); const level = getLevel(temp);
+  const reward_total = modalRewards.reduce((s,r)=>s+ +r.score,0);
+  const pressure_total = modalPressures.reduce((s,p)=>s+ +p.score,0);
   let overtime_cost = 0;
-  if(modalStatus==='work'){
-    if(modalOT==='unpaid') overtime_cost = Math.min(3, hours);
-    if(modalOT==='paid') overtime_cost = Math.min(1.5, hours * 0.5);
-  }
-
+  if(modalStatus==='work'){ if(modalOT==='unpaid') overtime_cost = Math.min(3,hours); if(modalOT==='paid') overtime_cost = Math.min(1.5,hours*0.5); }
   const recObj = {
-    user_id: user.id,
-    date: modalDateStr,
-    work_status: modalStatus,
-    overtime_type: isLeave ? 'none' : modalOT,
-    overtime_hours: isLeave ? 0 : hours,
-    reward_total,
-    pressure_total,
-    base_cost: modalStatus==='work' ? 1 : 0,
-    overtime_cost: round1(overtime_cost),
-    daily_net,
-    level,
-    manual_override: false,
-    note: document.getElementById('modalNote').value.trim(),
-    is_backfill: modalDateStr !== todayStr()
+    user_id: user.id, date: modalDateStr, work_status: modalStatus,
+    overtime_type: isLeave?'none':modalOT, overtime_hours: isLeave?0:hours,
+    reward_total, pressure_total, base_cost: modalStatus==='work'?1:0,
+    overtime_cost: round1(overtime_cost), daily_net, level, manual_override:false,
+    note: document.getElementById('modalNote').value.trim(), is_backfill: modalDateStr !== todayStr()
   };
-
-  const { data: existing } = await db.from('daily_records')
-    .select('id').eq('user_id', user.id).eq('date', modalDateStr).maybeSingle();
-
+  const { data: existing } = await db.from('daily_records').select('id').eq('user_id', user.id).eq('date', modalDateStr).maybeSingle();
   let recordId;
   if(existing){
     const { error } = await db.from('daily_records').update(recObj).eq('id', existing.id);
@@ -1089,27 +994,12 @@ async function saveDayModal(){
     if(error) return showToast(error.message,'error');
     recordId = inserted.id;
   }
-
   const events = [];
-  modalRewards.forEach(r=>events.push({
-    user_id: user.id, daily_record_id: recordId,
-    event_type:'reward', tag:r.tag, level:String(r.level), score:r.score, note:''
-  }));
-  modalPressures.forEach(p=>events.push({
-    user_id: user.id, daily_record_id: recordId,
-    event_type:'pressure', tag:p.tag, level:String(p.level), score:p.score, note:''
-  }));
-
-  if(events.length){
-    const { error } = await db.from('daily_events').insert(events);
-    if(error) return showToast(error.message,'error');
-  }
-
-  closeDayModal();
-  await loadAll();
-  showToast('已儲存');
+  modalRewards.forEach(r=>events.push({ user_id:user.id, daily_record_id:recordId, event_type:'reward', tag:r.tag, level:String(r.level), score:r.score, note:'' }));
+  modalPressures.forEach(p=>events.push({ user_id:user.id, daily_record_id:recordId, event_type:'pressure', tag:p.tag, level:String(p.level), score:p.score, note:'' }));
+  if(events.length){ const { error } = await db.from('daily_events').insert(events); if(error) return showToast(error.message,'error'); }
+  closeDayModal(); await loadAll(); showToast('已儲存');
 }
-
 async function deleteDayRecord(){
   if(!modalDateStr) return;
   const rec = state.records[modalDateStr];
@@ -1117,51 +1007,216 @@ async function deleteDayRecord(){
     await db.from('daily_events').delete().eq('daily_record_id', rec.id).eq('user_id', user.id);
     await db.from('daily_records').delete().eq('id', rec.id).eq('user_id', user.id);
   }
-  closeDayModal();
-  await loadAll();
-  showToast('已刪除');
+  closeDayModal(); await loadAll(); showToast('已刪除');
 }
 
-/* ===== 設定 ===== */
 async function saveSettings(){
   const name = document.getElementById('nm').value.trim() || '我的工作';
   const income = +document.getElementById('sal').value || 0;
   const savings = +document.getElementById('sav').value || 0;
   const backfill = +document.getElementById('bk').value || 7;
-
-  const { error } = await db.from('user_settings').update({
-    work_name: name,
-    monthly_income: income,
-    savings_initial: savings,
-    backfill_days: backfill
-  }).eq('user_id', user.id);
+  const { error } = await db.from('user_settings').update({ work_name:name, monthly_income:income, savings_initial:savings, backfill_days:backfill }).eq('user_id', user.id);
   if(error) return showToast(error.message,'error');
-
-  await loadAll();
-  showToast('設定已儲存');
+  await loadAll(); showToast('設定已儲存');
   const btn = document.getElementById('saveBtn');
-  btn.textContent = '已儲存 ✓';
-  setTimeout(()=>{ btn.textContent = '儲存設定'; }, 1200);
+  btn.textContent = '已儲存 ✓'; setTimeout(()=>{ btn.textContent = '儲存設定'; }, 1200);
 }
-
 function exportJSON(){
   const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `work-value-${todayStr()}.json`;
-  a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `work-value-${todayStr()}.json`; a.click();
   showToast('已匯出 JSON');
 }
-
 async function deleteAccountData(){
   if(!confirm('確定刪除你所有雲端資料？此操作無法復原。')) return;
   await db.from('daily_events').delete().eq('user_id', user.id);
   await db.from('daily_records').delete().eq('user_id', user.id);
   await db.from('budget_items').delete().eq('user_id', user.id);
+  await db.from('journal_entries').delete().eq('user_id', user.id);
+  await db.from('complaints').delete().eq('user_id', user.id);
   await db.from('user_settings').delete().eq('user_id', user.id);
-  await loadAll();
-  showToast('已刪除所有資料');
+  await loadAll(); showToast('已刪除所有資料');
 }
+
+/* ===== 日记 ===== */
+function switchDiarySub(sub){
+  document.getElementById('subDiaryBtn').classList.toggle('on', sub==='diary');
+  document.getElementById('subComplaintBtn').classList.toggle('on', sub==='complaint');
+  document.getElementById('diarySub').classList.toggle('hidden', sub!=='diary');
+  document.getElementById('complaintSub').classList.toggle('hidden', sub!=='complaint');
+  if(sub==='complaint') renderComplaintTimeline();
+}
+function renderMoodRow(){
+  const row = document.getElementById('moodRow');
+  if(!row) return;
+  row.innerHTML = MOOD_EMOJIS.map(e=>`<button type="button" class="mood-btn ${currentJournalMood===e?'on':''}" onclick="selectMood('${e}')">${e}</button>`).join('');
+}
+function selectMood(e){
+  currentJournalMood = (currentJournalMood===e ? '' : e);
+  renderMoodRow();
+  scheduleAutoSave();
+}
+function openJournalByDate(dateStr){
+  if(!dateStr) return;
+  currentJournalDate = dateStr;
+  document.getElementById('journalDate').value = dateStr;
+  loadJournalForDate(dateStr);
+  renderDayComplaints(dateStr);
+}
+function loadJournalForDate(dateStr){
+  currentJournalDate = dateStr;
+  document.getElementById('journalDate').value = dateStr;
+  const j = state.journals[dateStr];
+  currentJournalMood = j?.mood || '';
+  document.getElementById('journalContent').value = j?.content || '';
+  document.getElementById('autoSaveHint').textContent = j ? '已有日記，可繼續編輯' : '';
+  renderMoodRow();
+}
+function scheduleAutoSave(){
+  document.getElementById('autoSaveHint').textContent = '輸入中…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{ saveJournal(false); }, 3000);
+}
+function flushSave(){
+  clearTimeout(saveTimer);
+  saveJournal(false);
+}
+async function saveJournal(showMsg){
+  if(!user) return;
+  const mood = currentJournalMood || '';
+  const content = document.getElementById('journalContent').value.trim();
+  if(!mood && !content){
+    if(showMsg) showToast('請選 emoji 或寫一點內容','error');
+    return;
+  }
+  const dateStr = currentJournalDate;
+  const existing = state.journals[dateStr];
+  if(existing){
+    const { error } = await db.from('journal_entries').update({ mood, content, updated_at:new Date().toISOString() }).eq('id', existing.id).eq('user_id', user.id);
+    if(error) return showToast(error.message,'error');
+  } else {
+    const { error } = await db.from('journal_entries').insert({ user_id:user.id, date:dateStr, mood, content });
+    if(error) return showToast(error.message,'error');
+  }
+  document.getElementById('autoSaveHint').textContent = '已自动保存 ✓';
+  await loadAll();
+  loadJournalForDate(dateStr);
+  renderDayComplaints(dateStr);
+  if(showMsg) showToast('日記已儲存');
+}
+async function deleteJournal(){
+  const dateStr = currentJournalDate;
+  const existing = state.journals[dateStr];
+  if(!existing) return showToast('這天還沒有日記','error');
+  if(!confirm(`確定刪除 ${dateStr} 的日記？吐槽會保留。`)) return;
+  const { error } = await db.from('journal_entries').delete().eq('id', existing.id).eq('user_id', user.id);
+  if(error) return showToast(error.message,'error');
+  await loadAll();
+  loadJournalForDate(dateStr);
+  renderDayComplaints(dateStr);
+  showToast('已刪除日記');
+}
+function renderJournalList(){
+  const el = document.getElementById('journalList');
+  if(!el) return;
+  const dates = Object.keys(state.journals).sort((a,b)=>b.localeCompare(a));
+  if(!dates.length){ el.innerHTML = '<div class="empty">还没有日记</div>'; return; }
+  el.innerHTML = dates.map(d=>{
+    const j = state.journals[d];
+    const txt = (j.content||'').slice(0,60);
+    return `<div class="entry-card" onclick="openJournalByDate('${d}')">
+      <div class="date">${d}</div>
+      <div><span class="mood">${esc(j.mood||'')}</span><span class="txt">${esc(txt)}${txt.length>=60?'…':''}</span></div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== 吐槽 ===== */
+function openComplaintModal(){
+  editingComplaintId = null;
+  selectedComplaintEmoji = '';
+  document.getElementById('complaintContent').value = '';
+  renderComplaintEmojiRow();
+  document.getElementById('complaintModal').classList.remove('hidden');
+}
+function closeComplaintModal(){ document.getElementById('complaintModal').classList.add('hidden'); }
+function renderComplaintEmojiRow(){
+  const row = document.getElementById('complaintEmojiRow');
+  row.innerHTML = COMPLAINT_EMOJIS.map(e=>`<button type="button" class="emoji-btn ${selectedComplaintEmoji===e?'on':''}" onclick="selectComplaintEmoji('${e}')">${e}</button>`).join('');
+}
+function selectComplaintEmoji(e){
+  selectedComplaintEmoji = (selectedComplaintEmoji===e ? '' : e);
+  renderComplaintEmojiRow();
+}
+async function saveComplaint(){
+  const content = document.getElementById('complaintContent').value.trim();
+  if(!selectedComplaintEmoji && !content) return showToast('至少选个 emoji 或写一句','error');
+  const today = todayStr();
+  if(editingComplaintId){
+    const { error } = await db.from('complaints').update({ emoji:selectedComplaintEmoji, content, updated_at:new Date().toISOString() }).eq('id', editingComplaintId).eq('user_id', user.id);
+    if(error) return showToast(error.message,'error');
+    showToast('吐槽已更新');
+  } else {
+    const { error } = await db.from('complaints').insert({ user_id:user.id, date:today, emoji:selectedComplaintEmoji, content });
+    if(error) return showToast(error.message,'error');
+    showToast('已吐槽');
+  }
+  closeComplaintModal();
+  await loadAll();
+  renderComplaintTimeline();
+  renderDayComplaints(currentJournalDate);
+}
+function renderComplaintTimeline(){
+  const el = document.getElementById('complaintTimeline');
+  if(!el) return;
+  if(!state.complaints.length){ el.innerHTML = '<div class="empty">还没有吐槽</div>'; return; }
+  el.innerHTML = state.complaints.map(c=>{
+    const canEdit = c.date === todayStr();
+    return `<div class="complaint-item">
+      <div class="meta"><span>${c.date} ${c.created_at ? new Date(c.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : ''}</span></div>
+      <div class="body">${esc(c.emoji||'')} ${esc(c.content||'')}</div>
+      ${canEdit?`<div class="complaint-actions"><button onclick="editComplaint(${c.id})">编辑</button><button onclick="deleteComplaint(${c.id})">删除</button></div>`:''}
+    </div>`;
+  }).join('');
+}
+function renderDayComplaints(dateStr){
+  const el = document.getElementById('dayComplaintList');
+  const cnt = document.getElementById('dayComplaintCount');
+  if(!el) return;
+  const list = state.complaints.filter(c=>c.date===dateStr);
+  if(cnt) cnt.textContent = String(list.length);
+  if(!list.length){ el.innerHTML = '這天還沒有吐槽。'; return; }
+  el.innerHTML = list.map(c=>{
+    const canEdit = c.date === todayStr();
+    return `<div class="complaint-item">
+      <div class="meta"><span>${c.created_at ? new Date(c.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : ''}</span></div>
+      <div class="body">${esc(c.emoji||'')} ${esc(c.content||'')}</div>
+      ${canEdit?`<div class="complaint-actions"><button onclick="editComplaint(${c.id})">编辑</button><button onclick="deleteComplaint(${c.id})">删除</button></div>`:''}
+    </div>`;
+  }).join('');
+}
+function editComplaint(id){
+  const c = state.complaints.find(x=>x.id===id);
+  if(!c || c.date !== todayStr()) return showToast('隔天不能编辑','error');
+  editingComplaintId = id;
+  selectedComplaintEmoji = c.emoji || '';
+  document.getElementById('complaintContent').value = c.content || '';
+  renderComplaintEmojiRow();
+  document.getElementById('complaintModal').classList.remove('hidden');
+}
+async function deleteComplaint(id){
+  const c = state.complaints.find(x=>x.id===id);
+  if(!c || c.date !== todayStr()) return showToast('隔天不能删除','error');
+  if(!confirm('确定删除这条吐槽？')) return;
+  const { error } = await db.from('complaints').delete().eq('id', id).eq('user_id', user.id);
+  if(error) return showToast(error.message,'error');
+  await loadAll();
+  renderComplaintTimeline();
+  renderDayComplaints(currentJournalDate);
+  showToast('已删除');
+}
+
+window.addEventListener('beforeunload', ()=>{ if(user) flushSave(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && user) flushSave(); });
 </script>
 </body>
 </html>
