@@ -1146,7 +1146,11 @@ function renderComplaintEmojiRow(){
 function selectComplaintEmoji(e){
   const ta = document.getElementById('complaintContent');
   ta.value = (ta.value || '') + e;
-  ta.focus();
+  selectedComplaintEmoji = '';
+  renderComplaintEmojiRow();
+}function selectComplaintEmoji(e){
+  const ta = document.getElementById('complaintContent');
+  ta.value = (ta.value || '') + e;
   selectedComplaintEmoji = '';
   renderComplaintEmojiRow();
 }
