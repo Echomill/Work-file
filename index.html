@@ -1144,12 +1144,15 @@ function renderComplaintEmojiRow(){
   row.innerHTML = COMPLAINT_EMOJIS.map(e=>`<button type="button" class="emoji-btn ${selectedComplaintEmoji===e?'on':''}" onclick="selectComplaintEmoji('${e}')">${e}</button>`).join('');
 }
 function selectComplaintEmoji(e){
-  selectedComplaintEmoji = (selectedComplaintEmoji===e ? '' : e);
+  const ta = document.getElementById('complaintContent');
+  ta.value = (ta.value || '') + e;
+  ta.focus();
+  selectedComplaintEmoji = '';
   renderComplaintEmojiRow();
 }
 async function saveComplaint(){
   const content = document.getElementById('complaintContent').value.trim();
-  if(!selectedComplaintEmoji && !content) return showToast('至少选个 emoji 或写一句','error');
+  if(!content) return showToast('至少选个 emoji 或写一句','error');
   const today = todayStr();
   if(editingComplaintId){
     const { error } = await db.from('complaints').update({ emoji:selectedComplaintEmoji, content, updated_at:new Date().toISOString() }).eq('id', editingComplaintId).eq('user_id', user.id);
